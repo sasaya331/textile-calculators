@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>布料拉伸長度｜雙向計算表</title>
+<style>
+  body{font-family:"PingFang TC","Microsoft JhengHei",Arial,sans-serif;background:#F4F6FA;color:#1c2733;margin:0;padding:16px}
+  .wrap{max-width:900px;margin:0 auto}
+  h1{color:#1F3A5F;font-size:22px;margin:4px 0 4px}
+  .sub{color:#5a6b80;font-size:13px;margin-bottom:14px}
+  .card{background:#fff;border-radius:10px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .card h2{font-size:16px;color:#1F3A5F;margin:0 0 10px}
+  input,select{font-size:16px;padding:7px 9px;border:1px solid #c5cfdb;border-radius:6px;width:100%;box-sizing:border-box;background:#FFFDF5}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th{background:#1F3A5F;color:#fff;font-weight:600;padding:8px;text-align:left}
+  td{padding:6px 8px;border-bottom:1px solid #e3e8ef;vertical-align:middle}
+  td input,td select{padding:6px}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+  th.num{text-align:right}
+  td.out{color:#3a4a5c}
+  td.given{color:#5a6b80}
+  td.key{background:#FFF4D1;font-weight:800;font-size:20px;color:#1F3A5F;border-left:3px solid #F2A900;border-right:3px solid #F2A900}
+  button{background:#1F3A5F;color:#fff;border:0;border-radius:6px;padding:8px 14px;font-size:14px;cursor:pointer}
+  button.sec{background:#e3e8ef;color:#1F3A5F}
+  button.del{background:#c9d3e0;color:#1F3A5F;padding:5px 10px}
+  .warn{color:#b3261e;font-size:13px;margin-top:8px}
+  .note{font-size:12.5px;color:#5a6b80;line-height:1.6}
+  .legend{display:inline-block;padding:1px 8px;border-radius:4px;background:#FFF4D1;border:1px solid #F2A900;color:#1F3A5F;font-weight:700}
+  .scroll{overflow-x:auto}
+  @media (max-width:640px){
+    body{padding:10px}
+    .card{padding:10px}
+    table,thead,tbody,tr,td{display:block}
+    thead{display:none}
+    tr.row{border:1px solid #d8e0ea;border-radius:8px;margin-bottom:10px;padding:6px;background:#fff}
+    td{border-bottom:0;display:flex;align-items:center;gap:8px;padding:4px 4px}
+    td::before{content:attr(data-l);flex:0 0 42%;font-size:13px;color:#3a4a5c}
+    td.num{justify-content:flex-end}
+    td.out::after,td.key::after,td.given::after{content:" cm";font-size:12px;color:#5a6b80}
+    td.key{border-radius:6px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>布料拉伸長度｜雙向計算表</h1>
+  <div class="sub">選擇固定項目，輸入固定長度與拉伸率，即可自動計算原始長度及拉後長度。</div>
+
+  <div class="card">
+    <h2>計算表</h2>
+    <div class="note" style="margin-bottom:8px">黃色框是要自己填的；<span class="legend">★ 黃色底</span> 是要算出來、實際要設定或量測的長度。灰色數字就是你填的固定長度。</div>
+    <div class="scroll">
+    <table id="tbl">
+      <thead><tr>
+        <th>固定項目（下拉）</th><th class="num">固定長度 (cm)</th><th class="num">拉伸率 (%)</th>
+        <th class="num">原始長度 (cm)</th><th class="num">拉後長度 (cm)</th><th></th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+    </div>
+    <div style="margin-top:10px">
+      <button id="add">＋ 新增一列</button>
+      <button id="reset" class="sec">↺ 回到預設</button>
+    </div>
+    <div id="warn" class="warn"></div>
+  </div>
+
+  <div class="card note">
+    <b>計算方式</b><br>
+    拉後長度＝原始長度 × (1＋拉伸率)；原始長度＝拉後長度 ÷ (1＋拉伸率)。<br>
+    選「固定原始長度」：原始長度＝固定長度，拉後長度＝固定長度 × (1＋拉伸率)。<br>
+    選「固定拉後長度」：拉後長度＝固定長度，原始長度＝固定長度 ÷ (1＋拉伸率)。<br>
+    拉伸率直接填百分比數字，例如 8 代表 8%；也可以填負值代表縮短。
+  </div>
+</div>
+
+<script>
+const tbody=document.querySelector('#tbl tbody');
+const DEFAULTS=[
+  ['固定拉後長度',51,8],['固定拉後長度',51,10],['固定拉後長度',51,15],['固定拉後長度',51,20],['固定拉後長度',51,12],
+  ['固定原始長度',47,8],['固定原始長度',47,10],['固定原始長度',47,15],
+];
+const ORIG='固定原始長度', AFTER='固定拉後長度';
+
+// Excel logic, exactly:
+// D: IF(OR(A="",B="",C=""),"",IF(A="固定原始長度",B,IF(A="固定拉後長度",IF(1+C=0,"",B/(1+C)),"")))
+// E: IF(OR(A="",B="",C=""),"",IF(A="固定拉後長度",B,IF(A="固定原始長度",B*(1+C),"")))
+// C here is the stretch as a fraction (percent/100).
+function excelCalc(a,b,cPct){
+  if(a===""||b===null||cPct===null) return [null,null,false];
+  const c=cPct/100;
+  let d=null,e=null,err=false;
+  if(a===ORIG) d=b;
+  else if(a===AFTER){ if(1+c===0){d=null;err=true;} else d=b/(1+c); }
+  if(a===AFTER) e=b;
+  else if(a===ORIG) e=b*(1+c);
+  return [d,e,err];
+}
+function num(v){ v=String(v).trim(); if(v==='') return null; const x=Number(v); return isFinite(x)?x:null; }
+function fmt(x){ if(x===null||!isFinite(x)) return ''; const r=Math.round(x*100)/100; return (Object.is(r,-0)?0:r).toFixed(2); }
+
+function addRow(a,b,c){
+  const tr=document.createElement('tr'); tr.className='row';
+  tr.innerHTML=`<td data-l="固定項目"><select class="fx">
+      <option value="">（請選擇）</option>
+      <option value="${ORIG}">${ORIG}</option>
+      <option value="${AFTER}">${AFTER}</option></select></td>
+    <td data-l="固定長度 (cm)"><input class="ln num" type="number" step="any" inputmode="decimal" value="${b??''}"></td>
+    <td data-l="拉伸率 (%)"><input class="st num" type="number" step="any" inputmode="decimal" value="${c??''}"></td>
+    <td data-l="原始長度" class="num od"></td>
+    <td data-l="拉後長度" class="num ad"></td>
+    <td data-l=""><button class="del" title="刪除">✕</button></td>`;
+  tr.querySelector('.fx').value=a||'';
+  tr.querySelector('.del').onclick=()=>{tr.remove();calc()};
+  tr.querySelectorAll('input,select').forEach(i=>{i.addEventListener('input',calc);i.addEventListener('change',calc)});
+  tbody.appendChild(tr);
+}
+function calc(){
+  const warns=[];
+  tbody.querySelectorAll('tr').forEach((tr,i)=>{
+    const a=tr.querySelector('.fx').value;
+    const b=num(tr.querySelector('.ln').value);
+    const c=num(tr.querySelector('.st').value);
+    const [d,e,err]=excelCalc(a,b,c);
+    const od=tr.querySelector('.od'), ad=tr.querySelector('.ad');
+    od.textContent=fmt(d)+(err?' ⚠':''); ad.textContent=fmt(e);
+    // highlight the value that is computed (not simply copied from the fixed length)
+    od.className='num od '+(a===AFTER&&d!==null?'key':(d!==null?'given':''));
+    ad.className='num ad '+(a===ORIG&&e!==null?'key':(e!==null?'given':''));
+    if(err) warns.push(`第 ${i+1} 列：拉伸率為 -100%，無法反推原始長度。`);
+    if(c!==null&&c<=-100&&!err) warns.push(`第 ${i+1} 列：拉伸率 ≤ -100%，請確認數值。`);
+    if(c!==null&&Math.abs(c)>0&&Math.abs(c)<1) warns.push(`第 ${i+1} 列：拉伸率填的是 ${c}，代表 ${c}%；若想表示 ${c*100}%，請填 ${c*100}。`);
+  });
+  document.getElementById('warn').innerHTML=[...new Set(warns)].join('<br>');
+}
+function loadDefaults(){ tbody.innerHTML=''; DEFAULTS.forEach(r=>addRow(r[0],r[1],r[2])); calc(); }
+document.getElementById('add').onclick=()=>{const last=tbody.querySelector('tr:last-child');addRow(last?last.querySelector('.fx').value:AFTER,'','');calc()};
+document.getElementById('reset').onclick=loadDefaults;
+loadDefaults();
+</script>
+</body>
+</html>
