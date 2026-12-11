@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>針板定型機｜溫度 × 車速比較模型</title>
+<style>
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:"PingFang TC","Microsoft JhengHei",Arial,sans-serif;background:#F4F6FA;color:#1c2733;margin:0;padding:16px;line-height:1.6}
+  .wrap{max-width:1180px;margin:0 auto}
+  h1{color:#1F3A5F;font-size:24px;margin:4px 0 6px}
+  .summary{color:#4a5568;font-size:14px;margin:0 0 12px}
+  nav.toc{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+  nav.toc a{font-size:13px;color:#1F3A5F;background:#E6ECF4;border-radius:999px;padding:3px 10px;text-decoration:none}
+  section.sec,details.sec{background:#fff;border-radius:12px;padding:16px 18px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  h2{font-size:19px;color:#1F3A5F;margin:0 0 6px}
+  h3{font-size:16px;color:#1F3A5F;margin:14px 0 6px}
+  .caption{color:#5a6b80;font-size:13px;margin:0 0 10px}
+  p{margin:8px 0}
+  .head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .head .actions{min-width:220px;flex:0 1 360px}
+  .card{border:1px solid #d5dde8;border-radius:12px;padding:12px;margin-bottom:12px}
+  .stack{display:flex;flex-direction:column}
+  .row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:6px 0}
+  .fld{flex:1 1 110px;min-width:0;display:flex;flex-direction:column;gap:4px}
+  .lbl{font-size:13px;color:#4a5568}
+  input[type=number],input[type=text],select{width:100%;box-sizing:border-box;padding:8px 10px;font-size:16px;font-family:inherit;color:#1c2733;background:#fff;border:1px solid #c5cfdb;border-radius:8px}
+  input:focus,select:focus{outline:2px solid #1F3A5F;outline-offset:0}
+  td input{min-width:80px;padding:6px 8px}
+  button{font-family:inherit;font-size:14px;border:1px solid #c5cfdb;background:#fff;color:#1F3A5F;border-radius:8px;padding:8px 14px;cursor:pointer}
+  button:hover{background:#E6ECF4}
+  button.primary{background:#1F3A5F;color:#fff;border-color:#1F3A5F}
+  button.primary:hover{background:#2b4d7a}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .btns{display:flex;gap:8px;flex-wrap:wrap}
+  .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0}
+  table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+  th{background:#1F3A5F;color:#fff;font-weight:600;padding:7px 9px;text-align:left;white-space:nowrap}
+  td{padding:6px 9px;border-bottom:1px solid #e3e8ef;white-space:nowrap}
+  td.rl{color:#1c2733;font-weight:500}
+  tbody tr:nth-child(even) td{background:#f7f9fc}
+  td.success{color:#1d6b3a;background:#e6f4ea !important;font-weight:600}
+  td.warning{color:#9a4b00;background:#fff3e0 !important;font-weight:600}
+  .callout{border-radius:10px;padding:10px 14px;margin:10px 0;border-left:5px solid #1F3A5F;background:#E6ECF4;font-size:14px}
+  .callout.success{border-left-color:#2e8b57;background:#e9f6ee}
+  .callout.warning{border-left-color:#d98a1a;background:#fff6e6}
+  details.sub{border:1px solid #d5dde8;border-radius:10px;padding:8px 12px;margin:10px 0}
+  details.sub>summary{cursor:pointer;font-weight:600;color:#1F3A5F;font-size:15px}
+  .subsec{border-top:1px solid #e3e8ef;margin-top:14px;padding-top:6px}
+  .toggle{display:inline-flex;align-items:center;gap:8px;cursor:pointer;margin:8px 0;font-size:14px}
+  .toggle input{position:absolute;opacity:0;width:0;height:0}
+  .toggle .sw{width:38px;height:22px;border-radius:999px;background:#c5cfdb;position:relative;transition:.15s;flex:none}
+  .toggle .sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+  .toggle input:checked + .sw{background:#1F3A5F}
+  .toggle input:checked + .sw::after{left:19px}
+  .toggle input:focus-visible + .sw{outline:2px solid #1F3A5F;outline-offset:2px}
+  dl.props{display:grid;grid-template-columns:minmax(160px,max-content) 1fr;gap:6px 16px;margin:10px 0;font-size:14px}
+  dl.props dt{color:#4a5568}
+  dl.props dd{margin:0;font-weight:600}
+  .chart{margin:6px 0}
+  .chart svg{display:block;width:100%;height:auto;font-family:"PingFang TC","Microsoft JhengHei",Arial,sans-serif}
+  .legend{list-style:none;padding:0;margin:8px 0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:#4a5568}
+  .legend li{display:flex;align-items:center;gap:6px}
+  .swatch{display:inline-block;width:26px;height:0}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:center}
+  .bars{padding:6px 0}
+  .bars-title{font-size:13px;color:#4a5568;margin-bottom:8px}
+  .bar-row{display:grid;grid-template-columns:72px 1fr minmax(120px,auto);gap:8px;align-items:center;margin:8px 0;font-size:13px}
+  .bar-track{background:#eef1f6;border-radius:4px;height:18px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:4px}
+  .bar-val{white-space:nowrap;font-variant-numeric:tabular-nums}
+  .muted{color:#8a94a3}
+  table.heatmap td,table.heatmap th{text-align:center}
+  table.heatmap tbody th{background:#E6ECF4;color:#1F3A5F}
+  .eq{font-family:"Cambria Math","Times New Roman",serif;font-size:15px;background:#f7f9fc;border-left:3px solid #1F3A5F;padding:6px 12px;margin:6px 0;overflow-x:auto}
+  ol li{margin:4px 0}
+  .foot{font-size:12px;color:#8a94a3;text-align:center;margin:18px 0 4px}
+  @media (max-width:720px){
+    body{padding:8px}
+    section.sec,details.sec{padding:12px}
+    h1{font-size:20px}
+    .grid2{grid-template-columns:1fr}
+    dl.props{grid-template-columns:1fr}
+    dl.props dd{margin-bottom:4px}
+    table{font-size:13px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>針板定型機｜溫度 × 車速比較模型</h1>
+  <p class="summary">在條件比較表填入多組溫度、車速、布料（含混紡）、超餵與幅寬拉伸，立即比較乾燥、定型、布吸收熱、能耗，以及彈性與尺寸安定性的示意趨勢；結果為模型估算。</p>
+  <nav class="toc">
+    <a href="#blend">混紡編輯器</a>
+    <a href="#cond-input">條件比較表</a>
+    <a href="#cmp-results">比較結果</a>
+    <a href="#elastic">彈性與尺寸安定性（示意）</a>
+    <a href="#calib">實測數據校正</a>
+    <a href="#curves">布面溫度曲線</a>
+    <a href="#detail">單一條件詳細</a>
+    <a href="#matrix">溫度 × 車速矩陣</a>
+    <a href="#shared">共用參數</a>
+    <a href="#method">公式與假設</a>
+  </nav>
+
+  <section class="sec" id="blend">
+    <h2>混紡編輯器</h2>
+    <div class="row">
+      <label class="fld" style="flex:1 1 150px"><span class="lbl">組成 1</span><select id="b0" data-bid="0"></select></label>
+      <label class="fld"><span class="lbl">組成 1 比例 (%)</span><input type="number" step="any" id="r0" data-bratio="0"></label>
+      <label class="fld" style="flex:1 1 150px"><span class="lbl">組成 2</span><select id="b1" data-bid="1"></select></label>
+      <label class="fld"><span class="lbl">組成 2 比例 (%)</span><input type="number" step="any" id="r1" data-bratio="1"></label>
+      <span id="b2wrap" style="display:none">
+        <label class="fld" style="flex:1 1 150px"><span class="lbl">組成 3</span><select id="b2" data-bid="2"></select></label>
+        <label class="fld"><span class="lbl">組成 3 比例 (%)</span><input type="number" step="any" id="r2" data-bratio="2"></label>
+      </span>
+    </div>
+    <label class="toggle"><input type="checkbox" id="three"><span class="sw"></span><span>加入第三種組成</span></label>
+    <dl class="props" id="blend-props"></dl>
+    <button type="button" id="apply-set">套用建議定型條件</button>
+    <p>下表為各纖維的典型參考值（非實測、無出處），全部可編輯；建議定型溫度與停留只在有填寫時才會被混紡採用，布溫上限則取混紡成分中最低者。</p>
+    <div class="tw"><table>
+      <thead><tr><th>纖維</th><th>cp (kJ/kg·K)</th><th>平衡回潮率 (% owf)</th><th>建議定型溫度 (°C)</th><th>建議停留 (s)</th><th>布溫上限 (°C)</th><th>備註</th></tr></thead>
+      <tbody id="comp-tbody"></tbody>
+    </table></div>
+  </section>
+
+  <section class="sec" id="cond-input">
+    <h2>條件比較表</h2>
+    <p class="caption" id="cond-caption"></p>
+    <div class="stack" id="cond-cards"></div>
+    <div class="row">
+      <button type="button" class="primary" id="add-cond">＋ 新增條件</button>
+      <label class="fld" style="flex:0 1 220px"><span class="lbl">差異比較基準</span><select id="base"></select></label>
+    </div>
+    <p>超餵與幅寬拉伸只進入下方尺寸安定性與彈性的示意指標，不改變熱傳計算。烘箱溫度請輸入單一值（各節同溫；分節微調見「共用參數」）。</p>
+  </section>
+
+  <section class="sec" id="cmp-results">
+    <h2>比較結果</h2>
+    <div class="callout" id="cmp-callout"></div>
+    <div id="t-judge"></div>
+    <div id="t-heatkj"></div>
+    <div id="t-heatkw"></div>
+    <div id="t-energy"></div>
+    <p>括號內為相對基準條件的差異百分比。每 m² 吸收熱主要由蒸發潛熱決定，條件都乾透時差異很小；kW 則隨車速成比例變化。</p>
+  </section>
+
+  <section class="sec" id="elastic">
+    <h2>彈性與尺寸安定性（示意趨勢模型）</h2>
+    <div class="callout warning"><strong>這是示意趨勢模型，不是預測值</strong> 下表只呈現方向性的趨勢：定型越充分，後續洗滌或熱處理的殘留收縮傾向越低；布溫越高、高於熱敏成分（如彈性纖維）耐熱上限的時間越長，彈性回復損失的風險越高。指數沒有物理單位，參數為可編輯的佔位值，請用下方「實測數據校正」換成自己的數據。</div>
+    <div id="t-elastic"></div>
+    <details class="sub">
+      <summary>示意模型參數（可編輯）</summary>
+      <div class="row">
+        <label class="fld"><span class="lbl">定型起始溫度 (°C，低於此不累計)</span><i data-shared="Ton"></i></label>
+        <label class="fld"><span class="lbl">每升高 10 °C 定型速率倍數</span><i data-shared="Q"></i></label>
+        <label class="fld"><span class="lbl">半定型等效時間 t½ (s)</span><i data-shared="thalf"></i></label>
+      </div>
+      <div class="row">
+        <label class="fld"><span class="lbl">超餵每 1% 使經向殘留收縮降低的比例</span><i data-shared="ko"></i></label>
+        <label class="fld"><span class="lbl">幅寬拉伸每 1% 使緯向殘留收縮增加的比例</span><i data-shared="ks"></i></label>
+        <label class="fld"><span class="lbl">彈性損失特徵劑量 D0 (°C·s)</span><i data-shared="d0"></i></label>
+      </div>
+      <p>等效定型時間以「定型溫度」（共用參數）為基準溫度，目標為「所需定型停留時間」。熱敏成分上限取自條件所選布料或混紡；沒有設定上限的布料不計彈性風險。</p>
+    </details>
+    <div class="subsec">
+      <h3>為什麼定型條件會影響尺寸安定性與彈性</h3>
+      <ol>
+        <li>溫度較高、停留較久時，纖維分子鏈有較多機會鬆弛並重新排列，內應力釋放得比較完全，之後洗滌或再次受熱時回縮較少，所以尺寸安定性通常較好。</li>
+        <li>但彈性纖維（氨綸）耐熱有限，溫度過高或在高溫停留過久，回復力可能下降、手感變硬，白色或淺色布也有泛黃風險；棉等天然纖維在高溫下同樣有泛黃疑慮。所以混紡布要在「定型夠」與「熱敏成分不受損」之間取平衡。</li>
+        <li>超餵是讓布在經向多送入一些，布在烘箱內可以經向鬆弛，一般有助於降低經向殘留收縮；過量時可能造成布面不平整，需視實機狀況調整。</li>
+        <li>幅寬拉伸是把布拉到目標幅寬；拉得越多，緯向內應力被「鎖」在布中，之後洗滌時緯向較容易回縮，含彈性纖維的布在拉伸狀態下受熱也可能影響回復。</li>
+        <li>以上是一般性的原理說明；實際影響大小因纖維、組織、前處理與機台而異，請用自己的測試數據確認。</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec" id="calib">
+    <h2>實測數據校正</h2>
+    <p class="caption">在對應條件的欄位填入自己的量測結果，圖會畫出實測點，並用「y = a + b·ln(等效定型時間)」擬合一條簡單曲線，供內插新條件。</p>
+    <div class="stack" id="meas-cards"></div>
+    <div class="row">
+      <label class="fld" style="flex:0 1 240px"><span class="lbl">圖表顯示的量測項目</span><select id="fitkey"></select></label>
+    </div>
+    <div id="fit-chart"></div>
+    <div id="t-fits"></div>
+    <div id="t-preds"></div>
+    <p>想預測新條件：在上方新增一列填入溫度、車速與布料，不必填實測值，這裡就會用擬合曲線給出內插預測；超出實測範圍的標為外插，可信度低。擬合只是簡單的半對數直線，點數少時請謹慎解讀。</p>
+    <p>可考慮的測試方法（僅作為舉例，請依客戶或內部規範選用）：尺寸變化可參考 AATCC 135、ISO 5077，洗滌程序可參考 ISO 6330；彈性可參考 ASTM D2594、EN 14704-1。</p>
+  </section>
+
+  <section class="sec" id="curves">
+    <h2>各條件布面溫度曲線</h2>
+    <div id="curves-chart"></div>
+  </section>
+
+  <section class="sec" id="detail">
+    <div class="head">
+      <h2>單一條件詳細（布溫、含水率、熱通量、各節吸熱）</h2>
+      <div class="actions"><select id="detail-sel" aria-label="選擇條件"></select></div>
+    </div>
+    <p id="detail-text"></p>
+    <div id="detail-chart"></div>
+    <div class="grid2" id="detail-flux"></div>
+    <div id="t-chambers"></div>
+  </section>
+
+  <section class="sec" id="matrix">
+    <div class="head">
+      <h2>溫度 × 車速比較矩陣</h2>
+      <div class="actions"><select id="metric" aria-label="矩陣顯示項目"></select></div>
+    </div>
+    <p class="caption">130–210 °C 每 10 °C，10–30 m/min 每 5 m/min；超餵與幅寬拉伸以 0 計。乾＝乾透，定＝定型時間足夠。</p>
+    <div class="row">
+      <label class="fld" style="flex:0 1 260px"><span class="lbl">矩陣使用的布料 / 混紡</span><select id="matfab"></select></label>
+    </div>
+    <div id="t-mjudge"></div>
+    <div id="heatmap"></div>
+    <div id="t-metric"></div>
+    <div class="subsec">
+      <h3>各溫度下可同時達標的最高車速</h3>
+      <div id="t-best"></div>
+      <p>掃描 10–30 m/min，每 1 m/min 一點；條件為乾透且定型時間足夠。烘箱溫度不高於定型溫度時，布面無法超過定型溫度，必然不達標。</p>
+    </div>
+  </section>
+
+  <section class="sec" id="shared">
+    <h2>共用參數</h2>
+    <div class="row">
+      <label class="fld"><span class="lbl">節數</span><i data-shared="n"></i></label>
+      <label class="fld"><span class="lbl">每節長度 (m)</span><i data-shared="len"></i></label>
+      <label class="fld"><span class="lbl">布重 (g/m²，乾布)</span><i data-shared="gsm"></i></label>
+      <label class="fld"><span class="lbl">布幅 (m)</span><i data-shared="width"></i></label>
+      <label class="fld"><span class="lbl">入口帶液率 (% owf)</span><i data-shared="pick"></i></label>
+      <label class="fld"><span class="lbl">入口布溫 (°C)</span><i data-shared="T0"></i></label>
+    </div>
+    <div class="row">
+      <label class="fld"><span class="lbl">單面對流係數 h (W/m²·K)</span><i data-shared="h"></i></label>
+      <label class="fld"><span class="lbl">所需定型溫度 (°C)</span><i data-shared="Tset"></i></label>
+      <label class="fld"><span class="lbl">所需定型停留時間 (s)</span><i data-shared="tReq"></i></label>
+      <label class="fld"><span class="lbl">熱效率（到達布面的比例 %）</span><i data-shared="eta"></i></label>
+      <label class="fld"><span class="lbl">蒸發平台溫度 (°C)</span><i data-shared="Twb"></i></label>
+    </div>
+    <label class="toggle"><input type="checkbox" id="fall" checked><span class="sw"></span><span>含降速乾燥階段（臨界含水率以下乾燥速率漸減）</span></label>
+    <details class="sub">
+      <summary>乾燥進階參數與分節溫度微調</summary>
+      <div class="row">
+        <label class="fld"><span class="lbl">蒸發潛熱 (kJ/kg)</span><i data-shared="hfg"></i></label>
+        <label class="fld"><span class="lbl">臨界含水率 (% owf)</span><i data-shared="xc"></i></label>
+        <label class="fld"><span class="lbl">乾透判定：高於平衡值 ≤ (% owf)</span><i data-shared="dryTol"></i></label>
+      </div>
+      <p>分節微調為各節空氣溫度相對於條件烘箱溫度的偏移量（°C），作用於所有條件與矩陣；0 代表各節同溫。</p>
+      <div class="row" id="offs"></div>
+    </details>
+    <p><button type="button" id="reset-shared">還原所有共用參數</button></p>
+  </section>
+
+  <section class="sec" id="method">
+    <h2>公式與假設</h2>
+    <div class="eq">q = 2 · h · (T空氣 − T布)</div>
+    <div class="eq">m · (cp + X · cw) · (dT/dt) = q − hfg · m · (−dX/dt)</div>
+    <div class="eq">等速階段蒸發速率 rE = 2 · h · (T空氣 − T蒸發) ÷ hfg；降速階段再乘 (X − Xe) ÷ (Xc − Xe)</div>
+    <div class="eq">Q布 = m · cp · ΔT + ∫ m · X · cw dT + hfg · m · (X入 − X出)</div>
+    <div class="eq">P吸 = Q布 · 布幅 · 車速；　P供 = P吸 ÷ 效率；　kWh/1000 m = Q布 · 布幅 · 1000 ÷ 3600 ÷ 效率</div>
+    <div class="eq">等效定型時間 t_eq = ∫ Q^((T布 − T定型) ÷ 10) dt（僅在 T布 ≥ 起始溫度時累計）</div>
+    <div class="eq">定型完成度 φ = t_eq ÷ (t_eq + t½)；　殘留收縮趨勢指數 = 100 · (1 − φ) · 超餵／拉伸修正</div>
+    <div class="eq">超限熱劑量 D = ∫ max(T布 − T上限, 0) dt；　彈性損失風險指數 = 100 · (1 − exp(−D ÷ D0))</div>
+    <ol>
+      <li>布為薄片，厚度方向溫度均勻（集總熱容），兩面各以相同的 h 吹風；以固定時間步長沿機台逐步推算，位置 = 車速 × 時間。機台預設為 10 節、每節 3 m，共 30 m。</li>
+      <li>m 為乾布面密度（kg/m²），X 為含水率（kg 水 / kg 乾纖維，介面以 % owf 表示），cw = 4.18 kJ/kg·K。</li>
+      <li>布溫低於蒸發平台溫度時，熱量全數用於升溫；到達平台後，布溫維持平台溫度，所有對流熱用於蒸發，直到含水率降到臨界含水率；之後（若開啟降速階段）蒸發速率線性下降，剩餘熱量讓布升溫；乾透後布溫趨近空氣溫度。</li>
+      <li>蒸發平台溫度取決於烘箱內濕度與排風，預設 70 °C 僅為假設，請以實測校正。</li>
+      <li>不計蒸氣過熱、輻射、針板與夾鏈吸熱、布幅方向溫差、收縮與拉幅造成的面密度變化。</li>
+      <li>效率代表供給熱量中真正到達布的比例（排氣、殼體散熱、循環風損失等合併），並非燃燒或電熱的轉換效率。</li>
+      <li>「乾透」定義為含水率降至平衡含水率加上容許值以內；「定型時間足夠」定義為布溫 ≥ 定型溫度的累計時間 ≥ 需求停留時間。</li>
+      <li>混紡的處理：把混紡視為均勻的單一材料，比熱 cp 與平衡回潮率取各組成的質量加權平均（比例會先正規化為 100%）；臨界含水率、蒸發平台溫度與 h 不隨組成改變。布溫上限取各組成中最低的上限，建議定型溫度取有填寫的成分中較高者。這些都是典型參考值，未考慮混紡比例對定型效果的非線性影響。</li>
+      <li>彈性與尺寸安定性只是示意趨勢：以時間—溫度累積量（Arrhenius 風格的等效時間，速率倍數與起始溫度可編輯）當定型程度指標；殘留收縮與彈性損失的參數都是可編輯的佔位值，沒有任何文獻出處，也不是預測值。請以實測數據校正。</li>
+      <li>超餵與幅寬拉伸不改變熱傳計算，只用係數調整殘留收縮的示意指標；機台與布規格（節數、長度、h、效率、布重、布幅、帶液率）由所有條件共用，各條件可獨立設定溫度、車速、布料、超餵與拉伸。</li>
+    </ol>
+    <div class="callout warning"><strong>模型估算，需用實機校正</strong> 以上皆為模型估算，預設值只是典型假設，並非特定機台規格。請以熱電偶、測溫紙（thermo-strip）或紅外線量測的實際布溫，以及實測的出口含水率、用能、尺寸變化與彈性回復數據，校正 h、蒸發平台溫度、熱效率與示意模型參數後再作為決策依據。</div>
+  </section>
+</div>
+<script>
+function sim(p, Tair, vmin, sample) {
+  const v = vmin / 60;
+  const L = p.n * p.len;
+  const texit = L / v;
+  const m = p.gsm / 1e3;
+  const cp = p.cp * 1e3;
+  const cw = 4180;
+  const hfg = p.hfg * 1e3;
+  const dtMax = Math.min(0.05, 0.2 * m * cp / (2 * p.h));
+  const nst = Math.max(1, Math.ceil(texit / dtMax));
+  const dt = texit / nst;
+  const Xe = p.xe / 100;
+  const Xc = Math.max(p.xc / 100, Xe + 1e-4);
+  let T = p.T0;
+  let X = p.pick / 100;
+  let Qf = 0, Qw = 0, Ql = 0, tAbove = 0, qInt = 0, qPeak = 0, tEq = 0, dmg = 0, tOver = 0;
+  let tDry = null;
+  let xSet = null;
+  let maxT = T;
+  const series = [];
+  const chT = new Array(p.n).fill(p.T0);
+  const chX = new Array(p.n).fill(p.pick);
+  const chQ = new Array(p.n).fill(0);
+  const chTa = [];
+  for (let i = 0; i < p.n; i++) chTa.push(Tair + (p.off[i] || 0));
+  let nextS = 0;
+  let prevCh = 0;
+  for (let i = 0; i <= nst; i++) {
+    const t = i * dt;
+    const x = v * t;
+    const ci = Math.min(p.n - 1, Math.floor(x / p.len + 1e-9));
+    if (ci !== prevCh) {
+      for (let k = prevCh; k < ci; k++) {
+        chT[k] = T;
+        chX[k] = X * 100;
+      }
+      prevCh = ci;
+    }
+    const Ta = chTa[ci];
+    const q = 2 * p.h * (Ta - T);
+    if (sample && x >= nextS - 1e-9) {
+      series.push({ x, T, X: X * 100, q, Ta });
+      nextS += L / 160;
+    }
+    if (i === nst) break;
+    if (q > qPeak) qPeak = q;
+    qInt += q * dt;
+    if (T >= p.Tset) {
+      tAbove += dt;
+      if (xSet === null) xSet = x;
+    }
+    if (T >= p.Ton) tEq += dt * Math.pow(p.Q, (T - p.Tset) / 10);
+    if (p.Tlim !== null && T > p.Tlim) {
+      dmg += (T - p.Tlim) * dt;
+      tOver += dt;
+    }
+    const C = m * (cp + X * cw);
+    let dT = 0;
+    let dX = 0;
+    const wet = X > Xe + 1e-6;
+    if (wet && T >= p.Twb - 1e-9) {
+      const qwb = 2 * p.h * Math.max(Ta - p.Twb, 0);
+      const rmax = qwb / hfg;
+      const phi = !p.fall || X >= Xc ? 1 : Math.max((X - Xe) / (Xc - Xe), 0);
+      const maxE = (X - Xe) * m / dt;
+      if (phi >= 1 && X >= Xc && T <= p.Twb + 1e-6) {
+        const rE = Math.min(Math.max(q, 0) / hfg, maxE);
+        dX = -rE * dt / m;
+        dT = 0;
+        T = p.Twb;
+      } else {
+        const rE = Math.min(rmax * phi, Math.max(q, 0) / hfg, maxE);
+        dX = -rE * dt / m;
+        dT = (q - rE * hfg) * dt / C;
+      }
+    } else {
+      dT = q * dt / C;
+      if (wet && T < p.Twb && T + dT > p.Twb) dT = p.Twb - T;
+    }
+    const dQf = m * cp * dT;
+    const dQw = m * X * cw * dT;
+    const dQl = hfg * m * -dX;
+    Qf += dQf;
+    Qw += dQw;
+    Ql += dQl;
+    chQ[ci] += dQf + dQw + dQl;
+    T += dT;
+    X += dX;
+    if (T > maxT) maxT = T;
+    if (tDry === null && X <= Xe + p.dryTol / 100) tDry = t + dt;
+  }
+  for (let k = prevCh; k < p.n; k++) {
+    chT[k] = T;
+    chX[k] = X * 100;
+  }
+  return {
+    L,
+    texit,
+    Tout: T,
+    Xout: X * 100,
+    tDry,
+    xDry: tDry === null ? null : tDry * v,
+    tAbove,
+    xSet,
+    maxT,
+    tEq,
+    dmg,
+    tOver,
+    Qf: Qf / 1e3,
+    Qw: Qw / 1e3,
+    Ql: Ql / 1e3,
+    Qt: (Qf + Qw + Ql) / 1e3,
+    qAvg: qInt / texit,
+    qPeak,
+    series,
+    chT,
+    chX,
+    chQ: chQ.map((a) => a / 1e3),
+    chTa
+  };
+}
+function derive(r, p, vmin) {
+  const v = vmin / 60;
+  const pAbs = r.Qt * p.width * v;
+  const pSup = pAbs / (p.eta / 100);
+  const kwh1000 = r.Qt * p.width * 1e3 / 3600 / (p.eta / 100);
+  const kgPer1000 = p.gsm / 1e3 * p.width * 1e3;
+  const waterKgh = (p.pick - r.Xout) / 100 * (p.gsm / 1e3) * p.width * v * 3600;
+  const idx = r.tEq / p.tReq;
+  const phi = r.tEq / (r.tEq + p.thalf);
+  const base = 100 * (1 - phi);
+  const shrinkW = base * Math.max(0, 1 - p.ko * p.over);
+  const shrinkF = base * Math.max(0, 1 + p.ks * p.stretch);
+  const risk = p.Tlim === null ? NaN : 100 * (1 - Math.exp(-r.dmg / p.d0));
+  return {
+    pAbs,
+    pSup,
+    kwh1000,
+    kwhKg: kwh1000 / kgPer1000,
+    mh: vmin * 60,
+    kgh: p.gsm / 1e3 * p.width * v * 3600,
+    waterKgh,
+    dryOK: r.tDry !== null,
+    setOK: r.tAbove >= p.tReq,
+    idx: idx * 100,
+    phi: phi * 100,
+    shrinkW,
+    shrinkF,
+    risk
+  };
+}
+function fitLn(xs, ys) {
+  const n = xs.length;
+  if (n < 2) return null;
+  const lx = xs.map((x) => Math.log(Math.max(x, 0.1)));
+  const mx = lx.reduce((a2, b2) => a2 + b2, 0) / n;
+  const my = ys.reduce((a2, b2) => a2 + b2, 0) / n;
+  let sxx = 0, sxy = 0, syy = 0;
+  for (let i = 0; i < n; i++) {
+    sxx += Math.pow(lx[i] - mx, 2);
+    sxy += (lx[i] - mx) * (ys[i] - my);
+    syy += Math.pow(ys[i] - my, 2);
+  }
+  if (sxx < 1e-9) return null;
+  const b = sxy / sxx;
+  const a = my - b * mx;
+  const r2 = n >= 3 && syy > 1e-12 ? sxy * sxy / (sxx * syy) : null;
+  return { a, b, r2 };
+}
+const TEMPS = [130, 140, 150, 160, 170, 180, 190, 200, 210];
+const GRID_SPEEDS = [10, 15, 20, 25, 30];
+const SCAN = [];
+for (let s = 10; s <= 30; s++) SCAN.push(s);
+const COMP_DEFAULTS = [
+  { name: "\u805A\u916F (PET)", cp: "1.3", mr: "0.4", setT: "185", dwell: "30", limit: "210", note: "" },
+  { name: "\u68C9", cp: "1.3", mr: "7", setT: "", dwell: "", limit: "200", note: "\u9AD8\u6EAB\u6613\u6CDB\u9EC3" },
+  { name: "\u5C3C\u9F8D", cp: "1.7", mr: "4", setT: "185", dwell: "30", limit: "200", note: "" },
+  { name: "\u5F48\u6027\u7E96\u7DAD (Spandex)", cp: "1.6", mr: "1.0", setT: "", dwell: "", limit: "190", note: "\u5EFA\u8B70\u77ED\u505C\u7559" },
+  { name: "\u81EA\u8A02\u7E96\u7DAD", cp: "1.4", mr: "2", setT: "", dwell: "", limit: "", note: "" }
+];
+function numOr(s, d) {
+  const x = parseFloat(s);
+  return isFinite(x) ? x : d;
+}
+function pn(s, d, lo, hi) {
+  const x = parseFloat(s);
+  const y = isFinite(x) ? x : d;
+  return Math.min(hi, Math.max(lo, y));
+}
+function fm(x, d) {
+  if (!isFinite(x)) return "\u2014";
+  return x.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+function blendInfo(comps, ids, ratios, three) {
+  const k = three ? 3 : 2;
+  const idx = ids.slice(0, k).map((s) => Math.min(COMP_DEFAULTS.length - 1, Math.max(0, parseInt(s, 10) || 0)));
+  const r = ratios.slice(0, k).map((s) => Math.max(0, numOr(s, 0)));
+  const sum = r.reduce((a, b) => a + b, 0);
+  const w = sum > 0 ? r.map((x) => x / sum) : r.map(() => 1 / k);
+  let cp = 0, xe = 0;
+  let setT = null, dwell = null, setFrom = "";
+  let limit = null, limitFrom = "", limitNote = "";
+  idx.forEach((ci, j) => {
+    const c = comps[ci];
+    cp += w[j] * numOr(c.cp, 1.3);
+    xe += w[j] * numOr(c.mr, 0);
+    if (w[j] <= 0) return;
+    const st = parseFloat(c.setT);
+    if (isFinite(st)) {
+      if (setT === null || st > setT) {
+        setT = st;
+        dwell = isFinite(parseFloat(c.dwell)) ? parseFloat(c.dwell) : null;
+        setFrom = c.name;
+      } else if (st === setT && isFinite(parseFloat(c.dwell)) && (dwell === null || parseFloat(c.dwell) > dwell)) dwell = parseFloat(c.dwell);
+    }
+    const lm = parseFloat(c.limit);
+    if (isFinite(lm) && (limit === null || lm < limit)) {
+      limit = lm;
+      limitFrom = c.name;
+      limitNote = c.note;
+    }
+  });
+  const name = idx.map((ci, j) => comps[ci].name + " " + fm(w[j] * 100, 0)).join(" / ");
+  return { sum, w, cp, xe, setT, dwell, setFrom, limit, limitFrom, limitNote, name };
+}
+const METRICS = [
+  { value: "Qt", label: "\u5E03\u5438\u6536\u71B1\u91CF", unit: "kJ/m\xB2", d: 0 },
+  { value: "pAbs", label: "\u5E03\u5438\u6536\u71B1\u529F\u7387", unit: "kW", d: 1 },
+  { value: "qAvg", label: "\u5E73\u5747\u71B1\u901A\u91CF", unit: "kW/m\xB2", d: 1 },
+  { value: "pSup", label: "\u4F9B\u7D66\u71B1\u529F\u7387", unit: "kW", d: 0 },
+  { value: "kwh1000", label: "\u80FD\u8017\uFF08\u6BCF 1000 m\uFF09", unit: "kWh/1000 m", d: 0 },
+  { value: "kwhKg", label: "\u80FD\u8017\uFF08\u6BCF kg \u4E7E\u5E03\uFF09", unit: "kWh/kg", d: 2 },
+  { value: "mh", label: "\u7522\u91CF", unit: "m/h", d: 0 },
+  { value: "kgh", label: "\u7522\u91CF", unit: "kg/h", d: 0 },
+  { value: "tAbove", label: "\u9AD8\u65BC\u5B9A\u578B\u6EAB\u5EA6\u6642\u9593", unit: "s", d: 1 },
+  { value: "Xout", label: "\u51FA\u53E3\u542B\u6C34\u7387", unit: "% owf", d: 2 },
+  { value: "tEq", label: "\u7B49\u6548\u5B9A\u578B\u6642\u9593\uFF08\u793A\u610F\uFF09", unit: "s", d: 0 },
+  { value: "idx", label: "\u5B9A\u578B\u7A0B\u5EA6\u6307\u6A19\uFF08\u793A\u610F\uFF09", unit: "% \u76EE\u6A19", d: 0 },
+  { value: "shrinkW", label: "\u6B98\u7559\u6536\u7E2E\u8DA8\u52E2\u6307\u6578\uFF08\u793A\u610F\uFF09", unit: "\u672A\u5B9A\u578B=100", d: 0 },
+  { value: "risk", label: "\u5F48\u6027\u640D\u5931\u98A8\u96AA\u6307\u6578\uFF08\u793A\u610F\uFF09", unit: "0\u2013100", d: 0 }
+];
+function metricValue(k, r, dv) {
+  switch (k) {
+    case "Qt":
+      return r.Qt;
+    case "pAbs":
+      return dv.pAbs;
+    case "qAvg":
+      return r.qAvg / 1e3;
+    case "pSup":
+      return dv.pSup;
+    case "kwh1000":
+      return dv.kwh1000;
+    case "kwhKg":
+      return dv.kwhKg;
+    case "mh":
+      return dv.mh;
+    case "kgh":
+      return dv.kgh;
+    case "tAbove":
+      return r.tAbove;
+    case "tEq":
+      return r.tEq;
+    case "idx":
+      return dv.idx;
+    case "shrinkW":
+      return dv.shrinkW;
+    case "risk":
+      return dv.risk;
+    default:
+      return r.Xout;
+  }
+}
+const EMPTY_M = { sw: "", sf: "", el: "", rc: "" };
+const COND_DEFAULTS = [
+  { id: 1, name: "\u689D\u4EF6 1", T: "190", v: "20", fab: "blend", over: "0", str: "0", m: EMPTY_M },
+  { id: 2, name: "\u689D\u4EF6 2", T: "200", v: "20", fab: "blend", over: "0", str: "0", m: EMPTY_M },
+  { id: 3, name: "\u689D\u4EF6 3", T: "200", v: "30", fab: "blend", over: "0", str: "0", m: EMPTY_M }
+];
+const MEAS = [
+  { k: "sw", label: "\u6536\u7E2E\u7387 \u7D93\u5411 (%)", lo: 0, hi: 100 },
+  { k: "sf", label: "\u6536\u7E2E\u7387 \u7DEF\u5411 (%)", lo: 0, hi: 100 },
+  { k: "el", label: "\u4F38\u9577\u7387 (%)", lo: 0, hi: 1e3 },
+  { k: "rc", label: "\u56DE\u5FA9\u7387 (%)", lo: 0, hi: 100 }
+];
+const DEFAULTS = {
+  n: "10",
+  len: "3",
+  gsm: "200",
+  width: "1.8",
+  pick: "60",
+  T0: "25",
+  h: "100",
+  Tset: "185",
+  tReq: "30",
+  Twb: "70",
+  hfg: "2260",
+  xc: "15",
+  dryTol: "1",
+  eta: "45",
+  Ton: "150",
+  Q: "2",
+  ko: "0.03",
+  ks: "0.03",
+  d0: "300",
+  thalf: "15"
+};
+
+
+// ================= 狀態 =================
+const S = {
+  f: { ...DEFAULTS },
+  fall: true,
+  offs: new Array(12).fill("0"),
+  comps: COMP_DEFAULTS.map((c) => ({ ...c })),
+  bIds: ["0", "3", "2"],
+  bRatios: ["92", "8", "0"],
+  three: false,
+  conds: COND_DEFAULTS.map((c) => ({ ...c, m: { ...c.m } })),
+  baseId: "1",
+  detailId: "1",
+  fitKey: "sw",
+  matFab: "blend",
+  metric: "Qt",
+};
+
+const NAVY = "#1F3A5F";
+const PAL = ["#1F3A5F", "#E07A5F", "#2E8B6A"];
+const OTHER = "#8a8f98";
+const MUTED = "#8a94a3";
+const GRIDC = "#e6eaf0";
+const LINEC = "#c9d2de";
+
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+const $ = (id) => document.getElementById(id);
+
+// ================= 計算（與原頁相同的流程） =================
+function compute() {
+  const f = S.f;
+  const num = (k, lo, hi) => pn(f[k], parseFloat(DEFAULTS[k]), lo, hi);
+  const nCh = Math.round(num("n", 1, 12));
+  const p = {
+    n: nCh, len: num("len", 0.5, 10), gsm: num("gsm", 20, 1000), width: num("width", 0.5, 4),
+    cp: 1.3, pick: num("pick", 0, 300), T0: num("T0", 0, 60), h: num("h", 10, 400),
+    Tset: num("Tset", 100, 260), tReq: num("tReq", 1, 300), Twb: num("Twb", 40, 100),
+    hfg: num("hfg", 2000, 2500), xe: 0.4, xc: num("xc", 0, 100),
+    dryTol: num("dryTol", 0.1, 10), fall: S.fall, eta: num("eta", 5, 100),
+    off: S.offs.map((o) => { const z = parseFloat(o); return isFinite(z) ? z : 0; }).slice(0, nCh),
+    Ton: num("Ton", 60, 250), Q: num("Q", 1.1, 5), Tlim: null, ko: num("ko", 0, 0.2), ks: num("ks", 0, 0.2),
+    d0: num("d0", 10, 5000), thalf: num("thalf", 1, 600), over: 0, stretch: 0,
+  };
+  const comps = S.comps;
+  const blend = blendInfo(comps, S.bIds, S.bRatios, S.three);
+  const fabProps = (choice) => {
+    if (choice === "blend") return { cp: blend.cp, xe: blend.xe, name: "混紡 " + blend.name, Tlim: blend.limit };
+    const ci = Math.min(comps.length - 1, Math.max(0, parseInt(choice, 10) || 0));
+    const c = comps[ci];
+    const lm = parseFloat(c.limit);
+    return { cp: numOr(c.cp, 1.3), xe: numOr(c.mr, 0), name: c.name, Tlim: isFinite(lm) ? lm : null };
+  };
+  const fabOptions = [{ value: "blend", label: "混紡（見上方混紡編輯器）" }].concat(
+    comps.map((c, i) => ({ value: String(i), label: c.name })),
+  );
+  const conds = S.conds;
+  const cr = conds.map((c) => {
+    const fp = fabProps(c.fab);
+    const T = pn(c.T, 190, 80, 300);
+    const v = pn(c.v, 20, 2, 100);
+    const pr = { ...p, cp: fp.cp, xe: fp.xe, Tlim: fp.Tlim, over: pn(c.over, 0, -20, 30), stretch: pn(c.str, 0, -10, 30) };
+    const run = sim(pr, T, v, true);
+    const dv = derive(run, pr, v);
+    const over = pr.Tlim !== null && run.maxT > pr.Tlim + 1e-6;
+    return { c, T, v, pr, run, dv, fab: fp.name, over };
+  });
+  const bi = Math.max(0, conds.findIndex((c) => String(c.id) === S.baseId));
+  const colNames = cr.map((x, i) => x.c.name + (i === bi ? "（基準）" : ""));
+  const dcell = (vals, i, d) => {
+    const b = vals[bi];
+    const x = vals[i];
+    const s = fm(x, d);
+    if (i === bi || !isFinite(x) || !isFinite(b) || Math.abs(b) < 1e-9) return s;
+    const pc = ((x - b) / Math.abs(b)) * 100;
+    return s + "（" + (pc > 0 ? "+" : "") + fm(pc, 1) + "%）";
+  };
+  const nrow = (label, vals, d) => [label, ...vals.map((_, i) => dcell(vals, i, d))];
+  const okCell = (ok, text) => ({ text: (ok ? "✓ " : "✗ ") + text, tone: ok ? "success" : "warning" });
+  const allPass = cr.filter((x) => x.dv.dryOK && x.dv.setOK && !x.over);
+  const detail = cr.find((x) => String(x.c.id) === S.detailId) || cr[0];
+
+  const pm = { ...p, ...(() => { const fp = fabProps(S.matFab); return { cp: fp.cp, xe: fp.xe, Tlim: fp.Tlim }; })() };
+  const grid = [];
+  for (const T of TEMPS) {
+    const row = [];
+    for (const s of SCAN) { const r = sim(pm, T, s, false); row.push({ r, d: derive(r, pm, s) }); }
+    grid.push(row);
+  }
+  const mdef = METRICS.find((mm) => mm.value === S.metric) || METRICS[0];
+  const pick5 = (ti, si) => grid[ti][SCAN.indexOf(GRID_SPEEDS[si])];
+  const metricRows = TEMPS.map((T, ti) => [T + " °C", ...GRID_SPEEDS.map((_, si) => { const c = pick5(ti, si); return fm(metricValue(S.metric, c.r, c.d), mdef.d); })]);
+  const heatValues = TEMPS.map((_, ti) => GRID_SPEEDS.map((_, si) => {
+    const c = pick5(ti, si);
+    const x = metricValue(S.metric, c.r, c.d);
+    return isFinite(x) ? x : 0;
+  }));
+  const heatMax = Math.max(...heatValues.map((row) => Math.max(...row)), 1e-6);
+  const judgeRows = TEMPS.map((T, ti) => [T + " °C", ...GRID_SPEEDS.map((_, si) => {
+    const c = pick5(ti, si);
+    const ok = c.d.dryOK; const st = c.d.setOK;
+    const text = (ok ? "乾✓" : "乾✗") + " " + (st ? "定✓" : "定✗");
+    return { text, tone: ok && st ? "success" : "warning" };
+  })]);
+  const bestRows = TEMPS.map((T, ti) => {
+    let best = -1;
+    SCAN.forEach((_, si) => { const c = grid[ti][si]; if (c.d.dryOK && c.d.setOK) best = si; });
+    if (best < 0) return [T + " °C", "無可行車速", "—", "—", "—", "—", "—"];
+    const c = grid[ti][best];
+    return [T + " °C", SCAN[best] + " m/min", fm(c.d.mh, 0) + " m/h", fm(c.d.kgh, 0) + " kg/h", fm(c.d.kwh1000, 0), fm(c.r.Qt, 0), fm(c.d.risk, 0)];
+  });
+
+  const fits = MEAS.map((mk) => {
+    const xs = [], ys = [];
+    cr.forEach((x) => {
+      const y = parseFloat(x.c.m[mk.k]);
+      if (isFinite(y) && x.run.tEq > 0) { xs.push(x.run.tEq); ys.push(y); }
+    });
+    return { mk, xs, ys, fit: fitLn(xs, ys) };
+  });
+  const predict = (fi, tEq) => {
+    const ft = fits[fi].fit;
+    if (!ft) return null;
+    const y = ft.a + ft.b * Math.log(Math.max(tEq, 0.1));
+    return Math.min(fits[fi].mk.hi, Math.max(fits[fi].mk.lo, y));
+  };
+  const fitIdx = Math.max(0, MEAS.findIndex((mk) => mk.k === S.fitKey));
+  const fsel = fits[fitIdx];
+  const tEqs = cr.map((x) => Math.max(x.run.tEq, 0.1));
+  const xminRaw = Math.min(...tEqs);
+  const xmaxRaw = Math.max(...tEqs);
+  const xmin = xminRaw * 0.8;
+  const xmax = Math.max(xmaxRaw * 1.25, xmin * 1.5);
+
+  const W = 900, H = 440, ml = 58, mr = 58, mt = 34, mb = 50;
+  const pw = W - ml - mr, ph = H - mt - mb;
+  const L = nCh * p.len;
+  const sx = (m) => ml + (m / L) * pw;
+  const xTicks = [];
+  const xStep = Math.max(1, Math.ceil(L / 8));
+  for (let m = 0; m <= L + 1e-9; m += xStep) xTicks.push(m);
+  const dRun = detail.run;
+  const TmaxD = Math.ceil((Math.max(...dRun.chTa, p.Tset) + 10) / 50) * 50;
+  const XmaxD = Math.max(p.pick, 1);
+  const sTd = (t) => mt + ph * (1 - t / TmaxD);
+  const sXd = (xv) => mt + ph * (1 - xv / XmaxD);
+  const tTicksD = [];
+  for (let t = 0; t <= TmaxD; t += 50) tTicksD.push(t);
+  const abTop = Math.max(p.Tset, ...cr.map((x) => Math.max(x.run.maxT, ...x.run.chTa)));
+  const TmaxAB = Math.ceil((abTop + 10) / 50) * 50;
+  const sTa = (t) => mt + ph * (1 - t / TmaxAB);
+  const abTicks = [];
+  for (let t = 0; t <= TmaxAB; t += 50) abTicks.push(t);
+  const lineColor = (i) => (i < 3 ? PAL[i] : OTHER);
+  const lineDash = (i) => (i < 3 ? undefined : i === 3 ? "6 3" : i === 4 ? "2 3" : i === 5 ? "8 3 2 3" : "1 3");
+  const fluxSeries = dRun.series.filter((_, i) => i % 4 === 0);
+  const fluxPoints = fluxSeries.map((s, i) => ({
+    label: i === 0 || i === fluxSeries.length - 1 || i % Math.ceil(fluxSeries.length / 5) === 0 ? fm(s.x, 0) + " m" : "",
+    value: s.q / 1000,
+  }));
+  const fluxMax = Math.ceil(Math.max(...fluxPoints.map((q) => q.value), 1) / 5) * 5;
+
+  const judgeCmp = [
+    ["布料", ...cr.map((x) => x.fab)],
+    ["烘箱溫度 / 車速", ...cr.map((x) => fm(x.T, 0) + " °C / " + fm(x.v, 0) + " m/min")],
+    nrow("停留時間 (s)", cr.map((x) => x.run.texit), 1),
+    ["乾透", ...cr.map((x) => (x.dv.dryOK ? okCell(true, "於 " + fm(x.run.xDry ?? 0, 1) + " m") : okCell(false, "出口 " + fm(x.run.Xout, 2) + "% owf")))],
+    ["定型時間足夠（需 " + fm(p.tReq, 0) + " s）", ...cr.map((x) => okCell(x.dv.setOK, fm(x.run.tAbove, 1) + " s"))],
+    ["布溫上限檢查", ...cr.map((x) => (x.pr.Tlim === null ? "未設定上限" : okCell(!x.over, fm(x.run.maxT, 1) + " °C / 上限 " + fm(x.pr.Tlim, 0))))],
+    nrow("出口布溫 (°C)", cr.map((x) => x.run.Tout), 1),
+  ];
+  const heatKj = [
+    nrow("纖維顯熱", cr.map((x) => x.run.Qf), 1),
+    nrow("水分顯熱", cr.map((x) => x.run.Qw), 1),
+    nrow("蒸發潛熱", cr.map((x) => x.run.Ql), 1),
+    nrow("合計", cr.map((x) => x.run.Qt), 1),
+  ];
+  const heatKw = [
+    nrow("纖維顯熱", cr.map((x) => (x.dv.pAbs * x.run.Qf) / x.run.Qt), 1),
+    nrow("水分顯熱", cr.map((x) => (x.dv.pAbs * x.run.Qw) / x.run.Qt), 1),
+    nrow("蒸發潛熱", cr.map((x) => (x.dv.pAbs * x.run.Ql) / x.run.Qt), 1),
+    nrow("合計", cr.map((x) => x.dv.pAbs), 1),
+  ];
+  const energyRows = [
+    nrow("供給熱功率 (kW)", cr.map((x) => x.dv.pSup), 0),
+    nrow("能耗 (kWh/1000 m)", cr.map((x) => x.dv.kwh1000), 0),
+    nrow("能耗 (kWh/kg 乾布)", cr.map((x) => x.dv.kwhKg), 2),
+    nrow("產量 (m/h)", cr.map((x) => x.dv.mh), 0),
+    nrow("產量 (kg/h 乾布)", cr.map((x) => x.dv.kgh), 0),
+    nrow("平均熱通量 (kW/m²)", cr.map((x) => x.run.qAvg / 1000), 1),
+  ];
+  const elasticRows = [
+    nrow("等效定型時間 (s，折算到 " + fm(p.Tset, 0) + " °C)", cr.map((x) => x.run.tEq), 0),
+    nrow("定型程度指標 (% 目標 " + fm(p.tReq, 0) + " s)", cr.map((x) => x.dv.idx), 0),
+    nrow("定型完成度 φ (%)", cr.map((x) => x.dv.phi), 1),
+    nrow("殘留收縮趨勢指數 經向（未定型 = 100）", cr.map((x) => x.dv.shrinkW), 1),
+    nrow("殘留收縮趨勢指數 緯向（未定型 = 100）", cr.map((x) => x.dv.shrinkF), 1),
+    nrow("最高布溫 (°C)", cr.map((x) => x.run.maxT), 1),
+    nrow("高於熱敏成分上限的時間 (s)", cr.map((x) => x.run.tOver), 1),
+    nrow("超限熱劑量 (°C·s)", cr.map((x) => x.run.dmg), 0),
+    nrow("彈性回復損失風險指數 (0–100)", cr.map((x) => x.dv.risk), 0),
+  ];
+  const sumLines = cr.map((x) => x.c.name + "：" + (x.dv.dryOK ? "乾透" : "未乾透") + "、" + (x.dv.setOK ? "定型時間足夠" : "定型時間不足") + (x.pr.Tlim === null ? "" : x.over ? "、超過布溫上限" : "、未超過布溫上限"));
+
+  const lnx0 = Math.log(xmin);
+  const lnx1 = Math.log(xmax);
+  const sxL = (t) => ml + ((Math.log(Math.max(t, 0.1)) - lnx0) / (lnx1 - lnx0)) * pw;
+  const xTickCand = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000];
+  const xTickVals = xTickCand.filter((t) => t >= xmin && t <= xmax);
+  const predAll = cr.map((x) => predict(fitIdx, x.run.tEq));
+  const yVals = [...fsel.ys];
+  predAll.forEach((y) => { if (y !== null) yVals.push(y); });
+  const yMaxRaw = Math.max(...yVals, 1);
+  const yMax = fsel.mk.k === "rc" ? 100 : Math.ceil(yMaxRaw * 1.15);
+  const sYf = (y) => mt + ph * (1 - y / yMax);
+
+  return { nCh, p, blend, fabOptions, cr, bi, colNames, allPass, detail, mdef, metricRows, heatValues, heatMax, judgeRows, bestRows,
+    fits, predict, fitIdx, fsel, W, H, ml, mr, mt, mb, pw, ph, L, sx, xTicks, dRun, TmaxD, XmaxD, sTd, sXd, tTicksD, sTa, abTicks,
+    lineColor, lineDash, fluxPoints, fluxMax, judgeCmp, heatKj, heatKw, energyRows, elasticRows, sumLines, sxL, xTickVals, predAll, yMax, sYf, lnx0, lnx1 };
+}
+
+// ================= HTML 元件 =================
+function table(columns, rows, cls) {
+  let h = '<div class="tw"><table' + (cls ? ' class="' + cls + '"' : "") + '><thead><tr>';
+  columns.forEach((c) => { h += "<th>" + esc(c) + "</th>"; });
+  h += "</tr></thead><tbody>";
+  rows.forEach((r) => {
+    h += "<tr>";
+    r.forEach((c, j) => {
+      if (c && typeof c === "object" && c.html !== undefined) { h += "<td>" + c.html + "</td>"; return; }
+      if (c && typeof c === "object") { h += '<td class="' + c.tone + '">' + esc(c.text) + "</td>"; return; }
+      h += "<td" + (j === 0 ? ' class="rl"' : "") + ">" + esc(c) + "</td>";
+    });
+    h += "</tr>";
+  });
+  return h + "</tbody></table></div>";
+}
+function field(label, input, basis) {
+  return '<label class="fld"' + (basis ? ' style="flex:' + basis + '"' : "") + '><span class="lbl">' + esc(label) + "</span>" + input + "</label>";
+}
+function numInput(attrs, value) {
+  return '<input type="number" step="any" ' + attrs + ' value="' + esc(value) + '">';
+}
+function textInput(attrs, value) {
+  return '<input type="text" ' + attrs + ' value="' + esc(value) + '">';
+}
+function selectEl(attrs, value, options) {
+  return "<select " + attrs + ">" + options.map((o) => '<option value="' + esc(o.value) + '"' + (String(o.value) === String(value) ? " selected" : "") + ">" + esc(o.label) + "</option>").join("") + "</select>";
+}
+function toggle(id, label, on) {
+  return '<label class="toggle"><input type="checkbox" id="' + id + '"' + (on ? " checked" : "") + '><span class="sw"></span><span>' + esc(label) + "</span></label>";
+}
+function legend(names, colors, dashes) {
+  return '<ul class="legend">' + names.map((n, i) => '<li><span class="swatch" style="border-top:' + (dashes && dashes[i] ? "3px dashed " : "3px solid ") + colors[i] + '"></span>' + esc(n) + "</li>").join("") + "</ul>";
+}
+const chamberLabel = (i) => "第 " + (i + 1) + " 室";
+
+function svgOpen(R, label) {
+  return '<div class="chart"><svg viewBox="0 0 ' + R.W + " " + R.H + '" width="100%" role="img" aria-label="' + esc(label) + '">';
+}
+function chambersMarks(R) {
+  let h = "";
+  for (let i = 0; i <= R.nCh; i++) {
+    const x = R.sx(i * R.p.len).toFixed(1);
+    h += '<line x1="' + x + '" x2="' + x + '" y1="' + R.mt + '" y2="' + (R.mt + R.ph) + '" stroke="' + LINEC + '" stroke-width="1"' + (i === 0 || i === R.nCh ? "" : ' stroke-dasharray="2 4"') + "/>";
+  }
+  for (let i = 0; i < R.nCh; i++) {
+    h += '<text x="' + R.sx((i + 0.5) * R.p.len).toFixed(1) + '" y="' + (R.mt - 10) + '" text-anchor="middle" font-size="13" fill="' + MUTED + '">' + (i + 1) + "</text>";
+  }
+  h += '<text x="' + R.ml + '" y="14" font-size="13" fill="' + MUTED + '">節別</text>';
+  return h;
+}
+function xTickMarks(R) {
+  return R.xTicks.map((m) => '<text x="' + R.sx(m).toFixed(1) + '" y="' + (R.H - R.mb + 20) + '" text-anchor="middle" font-size="13" fill="' + MUTED + '">' + m + "</text>").join("");
+}
+function setLine(R, sy) {
+  const y = sy(R.p.Tset).toFixed(1);
+  return '<line x1="' + R.ml + '" x2="' + (R.W - R.mr) + '" y1="' + y + '" y2="' + y + '" stroke="#4a5568" stroke-width="1.5" stroke-dasharray="6 4"/>' +
+    '<text x="' + (R.ml + 6) + '" y="' + (sy(R.p.Tset) - 6).toFixed(1) + '" font-size="13" fill="#4a5568">定型溫度 ' + fm(R.p.Tset, 0) + " °C</text>";
+}
+const pathOf = (pts) => pts.map((q, k) => (k === 0 ? "M" : "L") + q[0].toFixed(1) + " " + q[1].toFixed(1)).join(" ");
+
+// ---------- 靜態骨架（含輸入框）只建立一次，輸入時不重建以免失去焦點 ----------
+function buildCondCards() {
+  const fo = compute().fabOptions;
+  $("cond-cards").innerHTML = S.conds.map((c) =>
+    '<div class="card"><div class="row">' +
+    field("名稱", textInput('data-cond="' + c.id + '" data-field="name"', c.name), "2 1 140px") +
+    field("烘箱溫度 (°C)", numInput('data-cond="' + c.id + '" data-field="T"', c.T)) +
+    field("車速 (m/min)", numInput('data-cond="' + c.id + '" data-field="v"', c.v)) +
+    field("布料 / 混紡", selectEl('data-cond="' + c.id + '" data-field="fab"', c.fab, fo), "2 1 180px") +
+    field("超餵 (%)", numInput('data-cond="' + c.id + '" data-field="over"', c.over)) +
+    field("幅寬拉伸 (%)", numInput('data-cond="' + c.id + '" data-field="str"', c.str)) +
+    '<div class="btns"><button type="button" data-copy="' + c.id + '">複製</button><button type="button" data-del="' + c.id + '"' + (S.conds.length <= 1 ? " disabled" : "") + ">刪除</button></div>" +
+    "</div></div>").join("");
+  $("add-cond").disabled = S.conds.length >= 8;
+}
+function buildMeasCards() {
+  $("meas-cards").innerHTML = S.conds.map((c) =>
+    '<div class="card"><div class="row"><div class="fld" style="flex:2 1 160px"><span class="lbl" data-measname="' + c.id + '"></span><span data-measinfo="' + c.id + '"></span></div>' +
+    MEAS.map((mk) => field(mk.label, numInput('data-meas="' + c.id + '" data-mk="' + mk.k + '"', c.m[mk.k] ?? ""))).join("") +
+    "</div></div>").join("");
+}
+function buildOffs() {
+  const nCh = compute().nCh;
+  $("offs").innerHTML = Array.from({ length: nCh }, (_, i) =>
+    field(chamberLabel(i) + " 偏移 (°C)", numInput('data-off="' + i + '"', S.offs[i]))).join("");
+}
+function syncFabSelects() {
+  const fo = compute().fabOptions;
+  const opts = fo.map((o) => '<option value="' + esc(o.value) + '">' + esc(o.label) + "</option>").join("");
+  document.querySelectorAll('select[data-field="fab"]').forEach((s) => { const v = s.value; s.innerHTML = opts; s.value = v; });
+  ["matfab"].forEach((id) => { const s = $(id); const v = S.matFab; s.innerHTML = opts; s.value = v; });
+}
+
+// ---------- 條件操作 ----------
+function addCond() {
+  const cs = S.conds;
+  if (cs.length >= 8) return;
+  const nid = Math.max(...cs.map((c) => c.id)) + 1;
+  const last = cs[cs.length - 1];
+  S.conds = [...cs, { ...last, id: nid, name: "條件 " + nid, m: { ...EMPTY_M } }];
+  afterStruct();
+}
+function copyCond(id) {
+  const cs = S.conds;
+  if (cs.length >= 8) return;
+  const nid = Math.max(...cs.map((c) => c.id)) + 1;
+  const out = [];
+  cs.forEach((c) => {
+    out.push(c);
+    if (c.id === id) out.push({ ...c, id: nid, name: c.name + " 複本", m: { ...EMPTY_M } });
+  });
+  S.conds = out;
+  afterStruct();
+}
+function delCond(id) {
+  if (S.conds.length <= 1) return;
+  S.conds = S.conds.filter((c) => c.id !== id);
+  afterStruct();
+}
+function afterStruct() {
+  buildCondCards();
+  buildMeasCards();
+  render();
+}
+
+// ---------- 事件 ----------
+document.addEventListener("input", (e) => {
+  const t = e.target;
+  if (!(t instanceof HTMLInputElement)) return;
+  if (t.dataset.f !== undefined) { S.f[t.dataset.f] = t.value; if (t.dataset.f === "n") buildOffs(); render(); return; }
+  if (t.dataset.off !== undefined) { const i = +t.dataset.off; S.offs[i] = t.value; render(); return; }
+  if (t.dataset.cond !== undefined) {
+    const c = S.conds.find((x) => String(x.id) === t.dataset.cond);
+    if (c) { c[t.dataset.field] = t.value; render(); }
+    return;
+  }
+  if (t.dataset.meas !== undefined) {
+    const c = S.conds.find((x) => String(x.id) === t.dataset.meas);
+    if (c) { c.m[t.dataset.mk] = t.value; render(); }
+    return;
+  }
+  if (t.dataset.comp !== undefined) { S.comps[+t.dataset.comp][t.dataset.ckey] = t.value; render(); return; }
+  if (t.dataset.bratio !== undefined) { S.bRatios[+t.dataset.bratio] = t.value; render(); return; }
+});
+document.addEventListener("change", (e) => {
+  const t = e.target;
+  if (t instanceof HTMLSelectElement) {
+    if (t.dataset.cond !== undefined) {
+      const c = S.conds.find((x) => String(x.id) === t.dataset.cond);
+      if (c) { c[t.dataset.field] = t.value; render(); }
+      return;
+    }
+    if (t.dataset.bid !== undefined) { S.bIds[+t.dataset.bid] = t.value; render(); return; }
+    if (t.id === "base") { S.baseId = t.value; render(); return; }
+    if (t.id === "detail-sel") { S.detailId = t.value; render(); return; }
+    if (t.id === "fitkey") { S.fitKey = t.value; render(); return; }
+    if (t.id === "matfab") { S.matFab = t.value; render(); return; }
+    if (t.id === "metric") { S.metric = t.value; render(); return; }
+  }
+  if (t instanceof HTMLInputElement && t.type === "checkbox") {
+    if (t.id === "fall") { S.fall = t.checked; render(); return; }
+    if (t.id === "three") { S.three = t.checked; $("b2wrap").style.display = S.three ? "contents" : "none"; render(); return; }
+  }
+});
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.copy !== undefined) { copyCond(+b.dataset.copy); return; }
+  if (b.dataset.del !== undefined) { delCond(+b.dataset.del); return; }
+  if (b.id === "add-cond") { addCond(); return; }
+  if (b.id === "apply-set") {
+    const bl = compute().blend;
+    if (bl.setT === null) return;
+    S.f.Tset = String(bl.setT);
+    if (bl.dwell !== null) S.f.tReq = String(bl.dwell);
+    document.querySelectorAll("input[data-f]").forEach((inp) => { inp.value = S.f[inp.dataset.f]; });
+    render();
+    return;
+  }
+  if (b.id === "reset-shared") {
+    S.f = { ...DEFAULTS }; S.fall = true; S.offs = new Array(12).fill("0");
+    document.querySelectorAll("input[data-f]").forEach((inp) => { inp.value = S.f[inp.dataset.f]; });
+    $("fall").checked = true;
+    buildOffs();
+    render();
+    return;
+  }
+});
+
+// ================= 渲染輸出 =================
+function render() {
+  const R = compute();
+  const { p, cr, nCh, L } = R;
+  $("cond-caption").textContent = "每列一組條件，最多 8 組；直接輸入即可，下方結果會立刻更新。機台為 " + nCh + " 節 × " + fm(p.len, 1) + " m，共 " + fm(L, 0) + " m。";
+
+  const condOpts = S.conds.map((c) => ({ value: String(c.id), label: c.name }));
+  const setSel = (id, val) => { const s = $(id); s.innerHTML = condOpts.map((o) => '<option value="' + esc(o.value) + '">' + esc(o.label) + "</option>").join(""); s.value = val; };
+  setSel("base", String(S.conds[R.bi].id));
+  setSel("detail-sel", String(R.detail.c.id));
+
+  // 比較結果
+  $("cmp-callout").className = "callout " + (R.allPass.length > 0 ? "success" : "warning");
+  $("cmp-callout").innerHTML = "<strong>" + esc(R.allPass.length > 0 ? "達標的條件：" + R.allPass.map((x) => x.c.name).join("、") : "沒有條件同時乾透、定型時間足夠且未超過布溫上限") + "</strong> " + esc(R.sumLines.join("；")) + "。";
+  $("t-judge").innerHTML = table(["判定", ...R.colNames], R.judgeCmp);
+  $("t-heatkj").innerHTML = table(["布吸收熱量 (kJ/m²)", ...R.colNames], R.heatKj);
+  $("t-heatkw").innerHTML = table(["布吸收熱功率 (kW)", ...R.colNames], R.heatKw);
+  $("t-energy").innerHTML = table(["能耗與產量", ...R.colNames], R.energyRows);
+  $("t-elastic").innerHTML = table(["示意指標", ...R.colNames], R.elasticRows);
+
+  // 實測校正
+  cr.forEach((x) => {
+    const a = document.querySelector('[data-measname="' + x.c.id + '"]');
+    const b = document.querySelector('[data-measinfo="' + x.c.id + '"]');
+    if (a) a.textContent = x.c.name;
+    if (b) b.textContent = fm(x.T, 0) + " °C / " + fm(x.v, 0) + " m/min，等效定型時間 " + fm(x.run.tEq, 0) + " s";
+  });
+  let fs = "";
+  if (R.fsel.xs.length > 0) {
+    const { ml, mr, mt, mb, pw, ph, W, H } = R;
+    fs = svgOpen(R, "實測值與定型程度指標的關係");
+    [0, 0.5, 1].forEach((fr) => {
+      const y = R.sYf(R.yMax * fr).toFixed(1);
+      fs += '<line x1="' + ml + '" x2="' + (W - mr) + '" y1="' + y + '" y2="' + y + '" stroke="' + GRIDC + '" stroke-width="1"/>' +
+        '<text x="' + (ml - 8) + '" y="' + (R.sYf(R.yMax * fr) + 4).toFixed(1) + '" text-anchor="end" font-size="13" fill="' + MUTED + '">' + fm(R.yMax * fr, 1) + "</text>";
+    });
+    R.xTickVals.forEach((t) => {
+      const x = R.sxL(t).toFixed(1);
+      fs += '<line x1="' + x + '" x2="' + x + '" y1="' + mt + '" y2="' + (mt + ph) + '" stroke="' + GRIDC + '" stroke-width="1"/>' +
+        '<text x="' + x + '" y="' + (H - mb + 20) + '" text-anchor="middle" font-size="13" fill="' + MUTED + '">' + t + "</text>";
+    });
+    if (R.fsel.fit) {
+      const pts = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].map((i) => {
+        const t = Math.exp(R.lnx0 + ((R.lnx1 - R.lnx0) * i) / 20);
+        const y = Math.min(R.fsel.mk.hi, Math.max(R.fsel.mk.lo, R.fsel.fit ? R.fsel.fit.a + R.fsel.fit.b * Math.log(t) : 0));
+        return [R.sxL(t), R.sYf(Math.min(y, R.yMax))];
+      });
+      fs += '<path d="' + pathOf(pts) + '" fill="none" stroke="' + PAL[0] + '" stroke-width="2" stroke-dasharray="6 4"/>';
+    }
+    cr.forEach((x, i) => {
+      const y = parseFloat(x.c.m[R.fsel.mk.k]);
+      const meas = isFinite(y);
+      const py = R.predAll[i];
+      const yy = meas ? y : py;
+      if (yy === null) return;
+      const cx = R.sxL(x.run.tEq), cy = R.sYf(Math.min(yy, R.yMax));
+      fs += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="6" fill="' + (meas ? PAL[0] : "none") + '" stroke="' + (meas ? PAL[0] : PAL[1]) + '" stroke-width="2"/>' +
+        '<text x="' + (cx + 10).toFixed(1) + '" y="' + (cy - 8).toFixed(1) + '" font-size="12" fill="#4a5568">' + esc(x.c.name) + "</text>";
+    });
+    fs += '<text x="' + (ml + pw / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="13" fill="' + MUTED + '">等效定型時間 (s，對數軸)　實心點＝實測，空心點＝曲線預測，虛線＝擬合曲線</text>';
+    fs += '<text x="' + ml + '" y="16" font-size="13" fill="' + MUTED + '">' + esc(R.fsel.mk.label) + "</text>";
+    fs += "</svg></div>";
+  }
+  $("fit-chart").innerHTML = fs;
+  $("t-fits").innerHTML = table(["量測項目", "有效點數", "擬合式 y = a + b·ln(t_eq)", "R²"],
+    R.fits.map((ft) => [ft.mk.label, String(ft.xs.length),
+      ft.fit ? "a = " + fm(ft.fit.a, 3) + "，b = " + fm(ft.fit.b, 3) : "至少需 2 個不同等效時間的點",
+      ft.fit && ft.fit.r2 !== null ? fm(ft.fit.r2, 3) : "—"]));
+  $("t-preds").innerHTML = table(["條件", "等效定型時間 (s)", ...MEAS.map((mk) => mk.label)],
+    cr.map((x) => [x.c.name, fm(x.run.tEq, 0), ...MEAS.map((mk, fi) => {
+      const y = parseFloat(x.c.m[mk.k]);
+      if (isFinite(y)) return "實測 " + fm(y, 2);
+      const py = R.predict(fi, x.run.tEq);
+      if (py === null) return "—";
+      const ex = x.run.tEq < Math.min(...R.fits[fi].xs) * 0.999 || x.run.tEq > Math.max(...R.fits[fi].xs) * 1.001;
+      return "預測 " + fm(py, 2) + (ex ? "（外插）" : "");
+    })]));
+
+  // 各條件布面溫度曲線
+  {
+    const { ml, mr, mt, mb, pw, W, H } = R;
+    let s = legend(cr.map((x) => x.c.name + "（" + fm(x.T, 0) + " °C / " + fm(x.v, 0) + " m/min）"), cr.map((_, i) => R.lineColor(i)), cr.map((_, i) => R.lineDash(i)));
+    s += svgOpen(R, "各條件布面溫度沿機台位置曲線");
+    R.abTicks.forEach((t) => {
+      const y = R.sTa(t).toFixed(1);
+      s += '<line x1="' + ml + '" x2="' + (W - mr) + '" y1="' + y + '" y2="' + y + '" stroke="' + GRIDC + '" stroke-width="1"/>' +
+        '<text x="' + (ml - 8) + '" y="' + (R.sTa(t) + 4).toFixed(1) + '" text-anchor="end" font-size="13" fill="' + MUTED + '">' + t + "</text>";
+    });
+    s += chambersMarks(R);
+    s += setLine(R, R.sTa);
+    cr.forEach((x, i) => {
+      const d = R.lineDash(i);
+      s += '<path d="' + pathOf(x.run.series.map((q) => [R.sx(q.x), R.sTa(q.T)])) + '" fill="none" stroke="' + R.lineColor(i) + '" stroke-width="2.5"' + (d ? ' stroke-dasharray="' + d + '"' : "") + "/>";
+    });
+    s += xTickMarks(R);
+    s += '<text x="' + (ml + pw / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="13" fill="' + MUTED + '">機台位置 (m)　縱軸：布面溫度 (°C)</text></svg></div>';
+    $("curves-chart").innerHTML = s;
+  }
+
+  // 單一條件詳細
+  {
+    const d = R.detail, dRun = R.dRun;
+    const { ml, mr, mt, mb, pw, ph, W, H } = R;
+    $("detail-text").textContent = d.c.name + "：" + fm(d.T, 0) + " °C，" + fm(d.v, 0) + " m/min，" + d.fab + "。停留 " + fm(dRun.texit, 1) + " s，平均熱通量 " + fm(dRun.qAvg / 1000, 1) + " kW/m²，峰值 " + fm(dRun.qPeak / 1000, 1) + " kW/m²。";
+    let s = legend(["布面溫度（左軸 °C）", "含水率（右軸 % owf）"], [PAL[0], PAL[1]]);
+    s += svgOpen(R, "布面溫度與含水率沿機台位置曲線");
+    R.tTicksD.forEach((t) => {
+      const y = R.sTd(t).toFixed(1);
+      s += '<line x1="' + ml + '" x2="' + (W - mr) + '" y1="' + y + '" y2="' + y + '" stroke="' + GRIDC + '" stroke-width="1"/>' +
+        '<text x="' + (ml - 8) + '" y="' + (R.sTd(t) + 4).toFixed(1) + '" text-anchor="end" font-size="13" fill="' + MUTED + '">' + t + "</text>";
+    });
+    [0, 0.5, 1].forEach((fr) => {
+      s += '<text x="' + (W - mr + 8) + '" y="' + (R.sXd(R.XmaxD * fr) + 4).toFixed(1) + '" font-size="13" fill="' + MUTED + '">' + fm(R.XmaxD * fr, 0) + "</text>";
+    });
+    if (dRun.xSet !== null) {
+      s += '<rect x="' + R.sx(dRun.xSet).toFixed(1) + '" y="' + mt + '" width="' + Math.max(0, R.sx(L) - R.sx(dRun.xSet)).toFixed(1) + '" height="' + ph + '" fill="' + PAL[0] + '" fill-opacity="0.12"/>';
+    }
+    s += chambersMarks(R);
+    s += setLine(R, R.sTd);
+    if (dRun.xDry !== null) {
+      const x = R.sx(dRun.xDry).toFixed(1);
+      s += '<line x1="' + x + '" x2="' + x + '" y1="' + mt + '" y2="' + (mt + ph) + '" stroke="' + PAL[1] + '" stroke-width="1.5" stroke-dasharray="4 3"/>' +
+        '<text x="' + (R.sx(dRun.xDry) + 6).toFixed(1) + '" y="' + (mt + ph - 8) + '" font-size="13" fill="#4a5568">乾透 ' + fm(dRun.xDry, 1) + " m</text>";
+    }
+    s += '<path d="' + pathOf(dRun.series.map((q) => [R.sx(q.x), R.sXd(q.X)])) + '" fill="none" stroke="' + PAL[1] + '" stroke-width="2.5"/>';
+    s += '<path d="' + pathOf(dRun.series.map((q) => [R.sx(q.x), R.sTd(q.T)])) + '" fill="none" stroke="' + PAL[0] + '" stroke-width="2.5"/>';
+    s += xTickMarks(R);
+    s += '<text x="' + (ml + pw / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="13" fill="' + MUTED + '">機台位置 (m)　陰影＝布溫已達定型溫度的區段</text></svg></div>';
+    $("detail-chart").innerHTML = s;
+
+    // 熱通量折線
+    const fp = R.fluxPoints, fmax = R.fluxMax;
+    const fW = 440, fH = 300, fml = 48, fmr = 16, fmt = 30, fmb = 46;
+    const fpw = fW - fml - fmr, fph = fH - fmt - fmb;
+    const fx = (i) => fml + (fp.length <= 1 ? 0 : (i / (fp.length - 1)) * fpw);
+    const fy = (v) => fmt + fph * (1 - v / fmax);
+    let f = '<div class="chart"><svg viewBox="0 0 ' + fW + " " + fH + '" width="100%" role="img" aria-label="熱通量沿機台位置">';
+    f += '<text x="' + fml + '" y="16" font-size="13" fill="#4a5568">熱通量 q（雙面合計）</text>';
+    const steps = 5;
+    for (let k = 0; k <= steps; k++) {
+      const v = (fmax * k) / steps, y = fy(v).toFixed(1);
+      f += '<line x1="' + fml + '" x2="' + (fW - fmr) + '" y1="' + y + '" y2="' + y + '" stroke="' + GRIDC + '"/>' +
+        '<text x="' + (fml - 6) + '" y="' + (fy(v) + 4).toFixed(1) + '" text-anchor="end" font-size="11" fill="' + MUTED + '">' + fm(v, 0) + "</text>";
+    }
+    f += '<path d="' + pathOf(fp.map((q, i) => [fx(i), fy(q.value)])) + '" fill="none" stroke="' + PAL[0] + '" stroke-width="2.5"/>';
+    fp.forEach((q, i) => {
+      f += '<circle cx="' + fx(i).toFixed(1) + '" cy="' + fy(q.value).toFixed(1) + '" r="2.5" fill="' + PAL[0] + '"/>';
+      if (q.label) f += '<text x="' + fx(i).toFixed(1) + '" y="' + (fH - fmb + 18) + '" text-anchor="middle" font-size="11" fill="' + MUTED + '">' + esc(q.label) + "</text>";
+    });
+    f += '<text x="' + (fml + fpw / 2) + '" y="' + (fH - 6) + '" text-anchor="middle" font-size="12" fill="' + MUTED + '">機台位置　縱軸 kW/m²</text></svg></div>';
+
+    // 吸熱拆解長條
+    const bars = [
+      { label: "纖維顯熱", value: dRun.Qf, display: fm(dRun.Qf, 1) + " kJ/m²", meta: fm((dRun.Qf / dRun.Qt) * 100, 0) + "%" },
+      { label: "水分顯熱", value: dRun.Qw, display: fm(dRun.Qw, 1) + " kJ/m²", meta: fm((dRun.Qw / dRun.Qt) * 100, 0) + "%" },
+      { label: "蒸發潛熱", value: dRun.Ql, display: fm(dRun.Ql, 1) + " kJ/m²", meta: fm((dRun.Ql / dRun.Qt) * 100, 0) + "%" },
+      { label: "合計", value: dRun.Qt, display: fm(dRun.Qt, 1) + " kJ/m²" },
+    ];
+    const bmax = Math.max(...bars.map((b) => Math.abs(b.value)), 1e-9);
+    let bh = '<div class="bars"><div class="bars-title">布吸收熱拆解</div>';
+    bars.forEach((b, i) => {
+      bh += '<div class="bar-row"><div class="bar-lab">' + esc(b.label) + '</div><div class="bar-track"><div class="bar-fill" style="width:' + (Math.max(0, b.value) / bmax * 100).toFixed(1) + "%;background:" + (i === 3 ? NAVY : "#4f6d95") + '"></div></div><div class="bar-val">' + esc(b.display) + (b.meta ? ' <span class="muted">' + esc(b.meta) + "</span>" : "") + "</div></div>";
+    });
+    bh += "</div>";
+    $("detail-flux").innerHTML = f + bh;
+
+    $("t-chambers").innerHTML = table(["節別", "空氣溫度 °C", "出口布溫 °C", "出口含水率 % owf", "本節吸收熱 kJ/m²"],
+      Array.from({ length: nCh }, (_, i) => [chamberLabel(i), fm(dRun.chTa[i], 0), fm(dRun.chT[i], 1), fm(dRun.chX[i], 2), fm(dRun.chQ[i], 1)]));
+  }
+
+  // 矩陣
+  $("t-mjudge").innerHTML = table(["溫度 \\ 車速", ...GRID_SPEEDS.map((s) => s + " m/min")], R.judgeRows);
+  {
+    let h = '<div class="tw"><table class="heatmap"><thead><tr><th></th>' + GRID_SPEEDS.map((s) => "<th>" + s + "</th>").join("") + "</tr></thead><tbody>";
+    R.heatValues.forEach((row, i) => {
+      h += "<tr><th>" + TEMPS[i] + " °C</th>";
+      row.forEach((v) => {
+        const a = Math.max(0, Math.min(1, v / R.heatMax));
+        h += '<td style="background:rgba(31,58,95,' + (0.06 + 0.84 * a).toFixed(3) + ");color:" + (a > 0.55 ? "#fff" : "#1c2733") + '">' + fm(v, R.mdef.d) + "</td>";
+      });
+      h += "</tr>";
+    });
+    $("heatmap").innerHTML = h + "</tbody></table></div>";
+  }
+  $("t-metric").innerHTML = table([R.mdef.label + "（" + R.mdef.unit + "）", ...GRID_SPEEDS.map((s) => s + " m/min")], R.metricRows);
+  $("t-best").innerHTML = table(["烘箱溫度", "最高車速", "產量 m/h", "產量 kg/h", "kWh/1000 m", "吸收熱 kJ/m²", "彈性風險指數"], R.bestRows);
+
+  // 混紡
+  const bl = R.blend;
+  const props = [
+    ["混紡組成（質量比例，已正規化）", bl.name + (Math.abs(bl.sum - 100) > 0.01 ? "（輸入比例合計 " + fm(bl.sum, 0) + "%，已按比例換算）" : "")],
+    ["質量加權比熱 cp", fm(bl.cp, 3) + " kJ/kg·K"],
+    ["質量加權平衡回潮率", fm(bl.xe, 2) + "% owf"],
+    ["建議定型溫度 / 停留時間", bl.setT === null ? "無建議值，請自行設定" : fm(bl.setT, 0) + " °C / " + (bl.dwell === null ? "—" : fm(bl.dwell, 0) + " s") + "（依 " + bl.setFrom + "）"],
+    ["布溫上限警示（最低的上限）", bl.limit === null ? "未設定" : "≤ " + fm(bl.limit, 0) + " °C（" + bl.limitFrom + (bl.limitNote ? "，" + bl.limitNote : "") + "）"],
+  ];
+  $("blend-props").innerHTML = props.map((q) => "<dt>" + esc(q[0]) + "</dt><dd>" + esc(q[1]) + "</dd>").join("");
+  $("apply-set").disabled = bl.setT === null;
+}
+
+// ================= 初始化骨架中的輸入 =================
+function initSkeleton() {
+  document.querySelectorAll("[data-shared]").forEach((el) => {
+    const k = el.dataset.shared;
+    el.outerHTML = numInput('data-f="' + k + '"', S.f[k]);
+  });
+  const compOpts = S.comps.map((c, i) => ({ value: String(i), label: c.name }));
+  [0, 1, 2].forEach((j) => {
+    const s = $("b" + j);
+    s.innerHTML = compOpts.map((o) => '<option value="' + o.value + '">' + esc(o.label) + "</option>").join("");
+    s.value = S.bIds[j];
+    $("r" + j).value = S.bRatios[j];
+  });
+  $("metric").innerHTML = METRICS.map((mm) => '<option value="' + mm.value + '">' + esc(mm.label + "（" + mm.unit + "）") + "</option>").join("");
+  $("metric").value = S.metric;
+  $("fitkey").innerHTML = MEAS.map((mk) => '<option value="' + mk.k + '">' + esc(mk.label) + "</option>").join("");
+  $("fitkey").value = S.fitKey;
+  const keys = [["cp", "fcp"], ["mr", "fmr"], ["setT", "fst"], ["dwell", "fdw"], ["limit", "flm"]];
+  $("comp-tbody").innerHTML = S.comps.map((c, i) =>
+    "<tr><td class=\"rl\">" + esc(c.name) + "</td>" +
+    keys.map((k) => "<td>" + numInput('data-comp="' + i + '" data-ckey="' + k[0] + '"', c[k[0]]) + "</td>").join("") +
+    "<td>" + esc(c.note) + "</td></tr>").join("");
+  buildCondCards();
+  buildMeasCards();
+  buildOffs();
+  syncFabSelects();
+}
+
+window.addEventListener("error", (e) => { (window.__errs = window.__errs || []).push(String(e.message)); });
+try {
+  initSkeleton();
+  render();
+} catch (e) {
+  (window.__errs = window.__errs || []).push(String(e && e.stack || e));
+  throw e;
+}
+
+</script>
+</body>
+</html>
