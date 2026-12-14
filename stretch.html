@@ -31,6 +31,10 @@
   .spd td.sec{background:#FFF4D1;font-weight:800;font-size:22px;color:#1F3A5F;border-left:3px solid #F2A900;border-right:3px solid #F2A900}
   .spd td input{background:#fff}
   .spd small{font-size:12px;font-weight:600}
+  #elg td.pct{background:#FFF4D1;font-weight:800;font-size:20px;color:#1F3A5F;border-left:3px solid #F2A900;border-right:3px solid #F2A900}
+  #elg td.pct .tag{font-size:12px;font-weight:700;margin-left:4px;color:#1F3A5F}
+  #elg td.pct .tag.shrink{color:#b3261e}
+  #elg td.chg{color:#3a4a5c}
   .legend{display:inline-block;padding:1px 8px;border-radius:4px;background:#FFF4D1;border:1px solid #F2A900;color:#1F3A5F;font-weight:700}
   .scroll{overflow-x:auto}
   @media (max-width:640px){
@@ -47,13 +51,16 @@
     .spd thead{display:none}
     .spd td.sec::before{content:"★ 實驗定型秒數";flex:0 0 42%;font-size:13px;color:#1F3A5F}
     .spd td.sec::after{content:" 秒";font-size:12px;color:#5a6b80}
+    #elg td.pct{border-radius:6px}
+    #elg td.pct::after{content:"";margin:0}
+    #elg td.pct.plain::before{content:"★ 伸長率";flex:0 0 42%;font-size:13px;color:#1F3A5F}
   }
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>定型測試計算表</h1>
-  <div class="sub">依現場走速算出實驗定型秒數，並可做布料拉伸長度的雙向計算。</div>
+  <div class="sub">依現場走速算出實驗定型秒數，並可做布料拉伸長度的雙向計算，以及由原始與拉後長度反算伸長率。</div>
 
   <div class="card">
     <h2>一、定型秒數計算</h2>
@@ -88,12 +95,29 @@
     <div id="warn" class="warn"></div>
   </div>
 
+  <div class="card">
+    <h2>三、伸長率計算（由原始與拉後長度反算）</h2>
+    <div class="note" style="margin-bottom:8px">填入原始長度和拉後長度（兩者單位相同，例如都用 cm），自動算出伸長率。<span class="legend">★ 黃色底</span> 是算出來的伸長率。</div>
+    <div class="scroll">
+    <table id="elg">
+      <thead><tr>
+        <th class="num">原始長度</th><th class="num">拉後長度</th>
+        <th class="num">長度變化</th><th class="num">★ 伸長率 (%)<br><small>★ 這欄是結果</small></th><th style="width:44px"></th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+    </div>
+    <div style="margin-top:10px"><button id="addelg">＋ 新增一列</button></div>
+    <div class="note" style="margin-top:8px">伸長率 (%) ＝（拉後長度 － 原始長度）÷ 原始長度 × 100。結果為負值代表拉後比原始短，標示為「收縮」。</div>
+  </div>
+
   <div class="card note">
     <b>計算方式</b><br>
     拉後長度＝原始長度 × (1＋拉伸率)；原始長度＝拉後長度 ÷ (1＋拉伸率)。<br>
     選「固定原始長度」：原始長度＝固定長度，拉後長度＝固定長度 × (1＋拉伸率)。<br>
     選「固定拉後長度」：拉後長度＝固定長度，原始長度＝固定長度 ÷ (1＋拉伸率)。<br>
-    拉伸率直接填百分比數字，例如 8 代表 8%；也可以填負值代表縮短。
+    拉伸率直接填百分比數字，例如 8 代表 8%；也可以填負值代表縮短。<br>
+    伸長率 (%) ＝（拉後長度 － 原始長度）÷ 原始長度 × 100。例如原始 100、拉後 120，伸長率＝（120－100）÷ 100 × 100 ＝ 20%。
   </div>
 </div>
 
@@ -176,6 +200,37 @@ function addSpd(v){
 }
 document.getElementById('addspd').onclick=()=>{addSpd('');calcSec()};
 addSpd(20); calcSec();
+
+// 伸長率計算
+const elgb=document.querySelector('#elg tbody');
+function fmt2(x){ const r=Math.round(x*100)/100; return (Object.is(r,-0)?0:r).toFixed(2); }
+function calcElg(){
+  elgb.querySelectorAll('tr').forEach(tr=>{
+    const o=num(tr.querySelector('.eo').value);
+    const a=num(tr.querySelector('.ea').value);
+    const chg=tr.querySelector('.chg'), pct=tr.querySelector('.pct');
+    const ok=o!==null&&a!==null&&o>0&&a>=0;
+    if(!ok){ chg.textContent='—'; pct.className='num pct plain'; pct.textContent='—'; return; }
+    const d=a-o, r=(a-o)/o*100;
+    chg.textContent=(d>0?'+':'')+fmt2(d);
+    const tag=r>0?'伸長':(r<0?'收縮':'');
+    pct.className='num pct plain'+(r<0?' neg':'');
+    pct.innerHTML=fmt2(r)+'%'+(tag?(' <span class="tag'+(r<0?' shrink':'')+'">'+tag+'</span>'):'');
+  });
+}
+function addElg(o,a){
+  const tr=document.createElement('tr'); tr.className='row';
+  tr.innerHTML='<td data-l="原始長度"><input class="eo num" type="number" step="any" inputmode="decimal" value="'+(o??'')+'"></td>'
+    +'<td data-l="拉後長度"><input class="ea num" type="number" step="any" inputmode="decimal" value="'+(a??'')+'"></td>'
+    +'<td data-l="長度變化" class="num chg">—</td>'
+    +'<td data-l="★ 伸長率 (%)" class="num pct plain">—</td>'
+    +'<td data-l=""><button class="del" title="刪除">✕</button></td>';
+  tr.querySelector('.del').onclick=()=>{tr.remove();calcElg()};
+  tr.querySelectorAll('input').forEach(i=>i.addEventListener('input',calcElg));
+  elgb.appendChild(tr);
+}
+document.getElementById('addelg').onclick=()=>{addElg('','');calcElg()};
+addElg(100,120); calcElg();
 
 function loadDefaults(){ tbody.innerHTML=''; DEFAULTS.forEach(r=>addRow(r[0],r[1],r[2])); calc(); }
 document.getElementById('add').onclick=()=>{const last=tbody.querySelector('tr:last-child');addRow(last?last.querySelector('.fx').value:AFTER,'','');calc()};
