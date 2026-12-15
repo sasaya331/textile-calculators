@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>乾式染料計算機</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<style>
+  body{font-family:"PingFang TC","Microsoft JhengHei",Arial,sans-serif;background:#F4F6FA;color:#1c2733;margin:0;padding:16px}
+  .wrap{max-width:860px;margin:0 auto}
+  .back{display:inline-block;font-size:13px;color:#1F3A5F;text-decoration:none;margin-bottom:6px}
+  h1{color:#1F3A5F;font-size:22px;margin:4px 0 4px}
+  .sub{color:#5a6b80;font-size:13px;margin-bottom:14px}
+  .card{background:#fff;border-radius:10px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .card h2{font-size:16px;color:#1F3A5F;margin:0 0 10px}
+  label{display:block;font-size:13px;color:#3a4a5c;margin-bottom:4px}
+  input,select{font-size:16px;padding:7px 9px;border:1px solid #c5cfdb;border-radius:6px;width:100%;box-sizing:border-box;background:#FFFDF5}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th{background:#1F3A5F;color:#fff;font-weight:600;padding:8px;text-align:left}
+  td{padding:6px 8px;border-bottom:1px solid #e3e8ef;vertical-align:middle}
+  td input,td select{padding:6px}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+  th.num{text-align:right}
+  td.out{color:#3a4a5c}
+  th.k{background:#F2A900;color:#1c2733;font-size:16px;text-align:right}
+  td.k{background:#FFF4D1;font-weight:800;font-size:20px;color:#1F3A5F;border-left:3px solid #F2A900;border-right:3px solid #F2A900}
+  td.k small,.conv{display:block;font-size:12px;font-weight:500;color:#6b7a8c}
+  tfoot td{font-weight:800;background:#E6ECF4;font-size:16px}
+  tfoot td.k{background:#FFE7A3;font-size:20px}
+  td.hint{font-size:12.5px;color:#b3261e;padding-top:0}
+  tr.hintrow td{border-bottom:1px solid #e3e8ef}
+  tr.hintrow.ok td{padding:0}
+  button{background:#1F3A5F;color:#fff;border:0;border-radius:6px;padding:8px 14px;font-size:14px;cursor:pointer}
+  button.sec{background:#e3e8ef;color:#1F3A5F}
+  button.del{background:#c9d3e0;color:#1F3A5F;padding:5px 10px}
+  button.xl{background:#1E7A46;font-size:16px;font-weight:700;padding:10px 18px}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .warn{color:#b3261e;font-size:13px;margin-top:6px}
+  .okmsg{color:#1E7A46;font-size:13px;margin-top:6px}
+  .note{font-size:12.5px;color:#5a6b80;line-height:1.6}
+  .subh{font-size:13px;color:#3a4a5c;font-weight:700;margin:12px 0 6px}
+  .subh:first-of-type{margin-top:0}
+  .fh{font-size:12px;color:#5a6b80;line-height:1.5;margin-top:4px}
+  .tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:12px}
+  .sum .box{background:#F4F6FA;border-radius:8px;padding:10px 12px}
+  .sum .l{font-size:13px;color:#3a4a5c}
+  .sum .v{font-size:22px;font-weight:800;color:#1F3A5F;font-variant-numeric:tabular-nums}
+  .waterbox{background:#FFF4D1;border:3px solid #F2A900;border-radius:10px;padding:12px 16px;margin:12px 0 0;color:#1F3A5F}
+  .waterbox .wl{font-size:18px;font-weight:800}
+  .waterbox .wv{font-size:36px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2;margin:2px 0}
+  .waterbox .wc{font-size:14px;font-weight:600;color:#3a4a5c}
+  .waterbox .wa{font-size:13px;color:#5a6b80;margin-top:4px}
+  .waterbox .ww{font-size:13px;color:#b3261e;margin-top:4px}
+  @media (max-width:680px){
+    body{padding:10px}
+    .card{padding:10px}
+    .waterbox .wv{font-size:32px}
+    #inTbl,#inTbl thead,#inTbl tbody,#inTbl tr,#inTbl td,
+    #resTbl,#resTbl thead,#resTbl tbody,#resTbl tfoot,#resTbl tr,#resTbl td{display:block}
+    #inTbl thead,#resTbl thead{display:none}
+    #inTbl tr.row,#resTbl tr.row{border:1px solid #d8e0ea;border-radius:8px;margin-top:10px;padding:6px;background:#fff}
+    #resTbl tr.row{border-bottom:1px solid #d8e0ea}
+    #inTbl tr.hintrow,#resTbl tr.hintrow{margin:0 6px}
+    #inTbl td,#resTbl td{border-bottom:0;display:flex;align-items:center;gap:8px;padding:4px 4px}
+    #inTbl td::before,#resTbl td::before{content:attr(data-l);flex:0 0 36%;font-size:13px;color:#3a4a5c}
+    #inTbl td.del::before{content:""}
+    #inTbl td.num,#resTbl td.num{justify-content:flex-start}
+    #resTbl td.k{border-radius:6px;flex-wrap:wrap}
+    #resTbl td.k::before{color:#1F3A5F}
+    #resTbl td.k .conv{flex:0 0 100%;text-align:right}
+    #inTbl tr.hintrow.ok,#resTbl tr.hintrow.ok{display:none}
+    #resTbl tfoot tr{border:1px solid #d8e0ea;border-radius:8px;margin-top:10px;padding:6px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← 回我布想算首頁</a>
+  <h1>乾式染料計算機（粉體染料）</h1>
+  <div class="sub">填入布重、浴比，以及每支染料／助劑的用量（可選 % o.w.f. 或 g/L），自動算出各自要秤取的克數與要加的水量，並可匯出 Excel。</div>
+
+  <div class="card">
+    <h2>一、填寫資料</h2>
+    <div class="subh">染浴</div>
+    <div class="grid">
+      <div><label for="fw">布重（g）</label><input id="fw" type="number" value="10" min="0" step="any" inputmode="decimal"></div>
+      <div><label for="lr">浴比 1 :</label><input id="lr" type="number" value="20" min="0" step="any" inputmode="decimal"></div>
+      <div><label for="aux">助劑等其他液體（g，選填）</label><input id="aux" type="number" value="0" min="0" step="any" inputmode="decimal"></div>
+    </div>
+    <div class="warn" id="bathWarn"></div>
+    <div class="subh">樣品資料（選填，匯出 Excel 時會一起寫入）</div>
+    <div class="grid">
+      <div><label for="sample">樣品／批號</label><input id="sample" type="text" placeholder="例如 A-001"></div>
+      <div><label for="date">日期</label><input id="date" type="date"></div>
+    </div>
+    <div class="subh">染料與化學品（每列可選單位 % o.w.f. 或 g/L）</div>
+    <div class="tblwrap">
+    <table id="inTbl">
+      <thead><tr><th>名稱</th><th style="width:150px">單位</th><th class="num" style="width:140px">用量</th><th style="width:44px"></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    </div>
+    <div style="margin-top:10px">
+      <button id="add">＋ 新增一列</button>
+      <button id="reset" class="sec">↺ 回到範例</button>
+    </div>
+    <div class="fh">% o.w.f.＝依布重計算；g/L＝依染浴體積計算（1 g 水 ≈ 1 mL）。</div>
+  </div>
+
+  <div class="card">
+    <h2>二、計算結果</h2>
+    <div class="sum">
+      <div class="box"><div class="l">染浴總重（g）</div><div class="v" id="bath">—</div></div>
+      <div class="box"><div class="l">染浴體積（L）</div><div class="v" id="vol">—</div></div>
+      <div class="box"><div class="l">總粉體重（g）</div><div class="v" id="powSum">—</div></div>
+    </div>
+    <div class="tblwrap">
+    <table id="resTbl">
+      <thead><tr>
+        <th>名稱</th><th>單位</th><th class="num">用量</th>
+        <th class="k">★ 秤取量（g）<br><span style="font-size:12px;font-weight:600">★ 這欄是要秤的</span></th>
+      </tr></thead>
+      <tbody></tbody>
+      <tfoot><tr>
+        <td colspan="3" data-l="合計">總粉體重</td>
+        <td class="num k" id="powFoot" data-l="總粉體重（g）">—</td>
+      </tr></tfoot>
+    </table>
+    </div>
+    <div class="warn" id="resWarn"></div>
+
+    <div class="waterbox">
+      <div class="wl">★ 要加的水量</div>
+      <div class="wv"><span id="water">—</span> g</div>
+      <div class="wc">＝ 染浴總重 <span id="wBath">—</span> g − 助劑等其他液體 <span id="wAux">—</span> g</div>
+      <div class="wa">粉體重量通常很小，一般不從水量扣除。<span id="altLine">若要扣除粉體：<span id="altWater">—</span> g</span></div>
+      <div class="ww" id="waterWarn"></div>
+    </div>
+
+    <div style="margin-top:14px">
+      <button class="xl" id="exportBtn">⬇ 匯出 Excel</button>
+      <div class="fh" id="xlNote"></div>
+      <div class="warn" id="expMsg"></div>
+    </div>
+  </div>
+
+  <div class="card note">
+    <b>計算方式</b><br>
+    ・染浴總重（g）＝ 布重 × 浴比<br>
+    ・染浴體積（L）＝ 染浴總重 ÷ 1000（1 g 水 ≈ 1 mL）<br>
+    ・用量單位是 % o.w.f.：秤取量（g）＝ 布重 × 用量 ÷ 100；換算成 g/L ＝ 秤取量 ÷ 染浴體積<br>
+    ・用量單位是 g/L：秤取量（g）＝ 染浴體積 × 用量；換算成 % o.w.f. ＝ 秤取量 ÷ 布重 × 100<br>
+    ・要加的水量（g）＝ 染浴總重 − 助劑等其他液體（粉體不扣除）；扣除粉體後 ＝ 要加的水量 − 總粉體重<br><br>
+    <b>範例</b>：布重 10 g、浴比 1 : 20 → 染浴總重 ＝ 10 × 20 ＝ <b>200 g</b>，染浴體積 ＝ 200 ÷ 1000 ＝ <b>0.2 L</b>。<br>
+    ・染料A 2% o.w.f. → 10 × 2 ÷ 100 ＝ <b>0.200 g</b>（≈ 1.000 g/L）<br>
+    ・染料B 1% o.w.f. → 10 × 1 ÷ 100 ＝ <b>0.100 g</b>（≈ 0.500 g/L）<br>
+    ・元明粉 40 g/L → 0.2 × 40 ＝ <b>8.000 g</b>（≈ 80.000% o.w.f.）<br>
+    ・純鹼 15 g/L → 0.2 × 15 ＝ <b>3.000 g</b>（≈ 30.000% o.w.f.）<br>
+    ・總粉體重 ＝ 0.200 ＋ 0.100 ＋ 8.000 ＋ 3.000 ＝ <b>11.300 g</b>；要加的水量 ＝ 200 − 0 ＝ <b>200 g</b>（扣除粉體後約 188.700 g）<br><br>
+    注意：若助劑（例如醋酸、勻染劑）是以液體量取後加入，請把它的重量填在「助劑等其他液體」，不要再列在上方粉體表。
+  </div>
+</div>
+
+<script>
+const inBody=document.querySelector('#inTbl tbody');
+const resBody=document.querySelector('#resTbl tbody');
+const $=id=>document.getElementById(id);
+function num(v){ v=String(v??'').trim(); if(v==='') return null; const x=Number(v); return isFinite(x)?x:null; }
+function rnd(x,d){ const p=Math.pow(10,d); const r=Math.round((x+Number.EPSILON*Math.abs(x))*p)/p; return Object.is(r,-0)?0:r; }
+function f3(x){ return rnd(x,3).toFixed(3); }
+function f2(x){ return rnd(x,2).toFixed(2); }
+function esc(s){ return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function today(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+let last=null;
+
+function addRow(name,unit,dose){
+  const tr=document.createElement('tr'); tr.className='row';
+  tr.innerHTML='<td data-l="名稱"><input class="nm" type="text" placeholder="染料／化學品名稱" value="'+esc(name??'')+'"></td>'
+    +'<td data-l="單位"><select class="unit"><option value="owf">% o.w.f.</option><option value="gl">g/L</option></select></td>'
+    +'<td data-l="用量" class="num"><input class="dose num" type="number" step="any" min="0" inputmode="decimal" value="'+esc(dose??'')+'"></td>'
+    +'<td data-l="" class="del"><button class="del" title="刪除此列" aria-label="刪除此列">✕</button></td>';
+  tr.querySelector('.unit').value = unit==='gl'?'gl':'owf';
+  tr.querySelector('button.del').onclick=()=>{ tr.remove(); calc(); };
+  tr.querySelectorAll('input,select').forEach(i=>{ i.addEventListener('input',calc); i.addEventListener('change',calc); });
+  inBody.appendChild(tr);
+}
+function loadExample(){
+  inBody.innerHTML='';
+  $('fw').value='10'; $('lr').value='20'; $('aux').value='0'; $('sample').value=''; $('date').value=today();
+  addRow('染料A','owf','2'); addRow('染料B','owf','1'); addRow('元明粉','gl','40'); addRow('純鹼','gl','15');
+  calc();
+}
+
+function calc(){
+  const rawF=$('fw').value.trim(), rawL=$('lr').value.trim(), rawA=$('aux').value.trim();
+  const F=num(rawF), L=num(rawL);
+  let A=rawA===''?0:num(rawA);
+  const bw=[];
+  if(rawF===''||F===null) bw.push(rawF===''?'請填布重。':'布重請輸入數字。'); else if(F<=0) bw.push('布重需大於 0。');
+  if(rawL===''||L===null) bw.push(rawL===''?'請填浴比。':'浴比請輸入數字。'); else if(L<=0) bw.push('浴比需大於 0。');
+  let auxOk=true;
+  if(A===null){ bw.push('助劑等其他液體請輸入數字。'); auxOk=false; }
+  else if(A<0){ bw.push('助劑等其他液體不能是負值。'); auxOk=false; }
+  const fOk=F!==null&&F>0, lOk=L!==null&&L>0;
+  const bathOk=fOk&&lOk;
+  const bath=bathOk?F*L:null, vol=bathOk?bath/1000:null;
+  $('bathWarn').textContent=bw.join(' ');
+  $('bath').textContent=bath===null?'—':f2(bath);
+  $('vol').textContent=vol===null?'—':f3(vol);
+
+  const rows=[]; let anyBad=false, valid=0, pow=0;
+  resBody.innerHTML='';
+  inBody.querySelectorAll('tr.row').forEach((tr,i)=>{
+    const name=tr.querySelector('.nm').value.trim();
+    const unit=tr.querySelector('.unit').value;
+    const rawD=tr.querySelector('.dose').value.trim();
+    const D=num(rawD);
+    const r={name:name||('第 '+(i+1)+' 列'), empty:false, unit, dose:D, grams:null, conv:null, hint:''};
+    const empty=name===''&&rawD===''; r.empty=empty;
+    if(empty) r.hint='';
+    else if(rawD==='') r.hint='請填用量。';
+    else if(D===null) r.hint='用量請輸入數字。';
+    else if(D<=0) r.hint='用量需大於 0。';
+    else if(unit==='owf'&&!fOk) r.hint='布重不正確，無法計算。';
+    else if(unit==='gl'&&!bathOk) r.hint=(fOk?'浴比':'布重／浴比')+'不正確，無法計算。';
+    if(empty){ /* 空白列：不列入計算 */ }
+    else if(!r.hint){
+      if(unit==='owf'){ r.grams=F*D/100; r.conv=bathOk? r.grams/vol : null; r.convUnit='g/L'; }
+      else { r.grams=vol*D; r.conv=r.grams/F*100; r.convUnit='% o.w.f.'; }
+      if(!fOk && unit==='gl'){ r.conv=null; r.hint=''; }
+      valid++; pow+=r.grams;
+    } else if(!empty) anyBad=true;
+    rows.push(r);
+
+    const a=document.createElement('tr'); a.className='row';
+    const unitTxt=unit==='owf'?'% o.w.f.':'g/L';
+    let convTxt='';
+    if(r.grams!==null){
+      convTxt = r.conv===null ? '' : '<span class="conv">≈ '+f3(r.conv)+' '+r.convUnit+'</span>';
+    }
+    a.innerHTML='<td data-l="名稱">'+esc(r.name)+'</td>'
+      +'<td data-l="單位">'+unitTxt+'</td>'
+      +'<td data-l="用量" class="num out">'+(D===null?'—':esc(rawD))+'</td>'
+      +'<td data-l="★ 秤取量（g）" class="num k">'+(r.grams===null?'—':f3(r.grams))+convTxt+'</td>';
+    resBody.appendChild(a);
+    const h=document.createElement('tr'); h.className='hintrow'+(r.hint?'':' ok');
+    h.innerHTML='<td colspan="4" class="hint">'+esc(r.hint?r.name+'：'+r.hint:'')+'</td>';
+    resBody.appendChild(h);
+  });
+  if(rows.length===0){ anyBad=false; }
+  const powOk = valid>0 && !anyBad;
+  const allOk = powOk;
+  $('powSum').textContent = powOk? f3(pow) : '—';
+  $('powFoot').textContent = $('powSum').textContent;
+  $('resWarn').textContent = rows.length===0 ? '尚未新增任何染料／化學品。' : (anyBad ? '有列尚未填好或無法計算，請先修正後再看總粉體重。' : '');
+
+  // water
+  let water=null, alt=null, ww='';
+  if(bathOk && auxOk){
+    water=bath-A;
+    if(water<0){ ww='助劑等其他液體超過染浴總重，無法補水：請加大浴比或減少助劑。'; water=null; }
+    else if(powOk){ alt=water-pow; }
+  } else ww = bw.join(' ') || '請檢查輸入的數值。';
+  $('water').textContent = water===null?'—':f2(water);
+  $('wBath').textContent = bath===null?'—':f2(bath);
+  $('wAux').textContent = auxOk? f2(A) : '—';
+  $('altWater').textContent = alt===null?'—':f3(alt);
+  $('waterWarn').textContent = ww + (alt!==null&&alt<0?' 粉體總重超過水量，請確認用量。':'');
+
+  last={F,L,A:auxOk?A:null,fOk,lOk,bathOk,auxOk,bath,vol,rows,valid,anyBad,pow,water,alt,
+        sample:$('sample').value.trim(), date:$('date').value};
+}
+
+function safeName(s){ return String(s||'').replace(/[\\\/:*?"<>|\s]+/g,'_').replace(/^_+|_+$/g,''); }
+function fileBase(){
+  const tag = safeName($('sample').value.trim()) || $('date').value || today();
+  return '乾式染料_'+tag;
+}
+function buildAOA(){
+  const d=last;
+  const n=(x,k)=> x===null||x===undefined ? '—' : rnd(x,k);
+  const aoa=[];
+  aoa.push(['乾式染料計算機（粉體染料）']);
+  aoa.push(['樣品／批號', d.sample||'']);
+  aoa.push(['日期', d.date||'']);
+  aoa.push(['布重（g）', d.fOk?n(d.F,3):'—']);
+  aoa.push(['浴比 1 :', d.lOk?n(d.L,3):'—']);
+  aoa.push(['染浴總重（g）', d.bath===null?'—':n(d.bath,2)]);
+  aoa.push(['染浴體積（L）', d.vol===null?'—':n(d.vol,4)]);
+  aoa.push(['助劑等其他液體（g）', d.A===null?'—':n(d.A,3)]);
+  aoa.push([]);
+  aoa.push(['名稱','單位','用量','秤取量（g）','換算（另一單位）','換算單位','備註']);
+  d.rows.forEach(r=>{
+    if(r.empty) return;
+    aoa.push([r.name, r.unit==='owf'?'% o.w.f.':'g/L', r.dose===null?'':n(r.dose,4),
+      r.grams===null?'—':n(r.grams,3), r.conv===null?'—':n(r.conv,3), r.conv===null?'':r.convUnit, r.hint||'']);
+  });
+  aoa.push([]);
+  aoa.push(['總粉體重（g）', (d.valid>0&&!d.anyBad)?n(d.pow,3):'—', d.anyBad?'（有列未填好或無法計算）':'']);
+  aoa.push(['★ 要加的水量（g）', d.water===null?'—':n(d.water,2), '＝染浴總重 − 助劑等其他液體（粉體不扣除）']);
+  aoa.push(['扣除粉體後的水量（g）', d.alt===null?'—':n(d.alt,3), '參考用']);
+  return aoa;
+}
+function downloadBlob(blob, filename){
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download=filename; document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 1500);
+}
+function exportCSV(){
+  const aoa=buildAOA();
+  const q=v=>{ v=(v===null||v===undefined)?'':String(v); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
+  const csv='\uFEFF'+aoa.map(r=>r.map(q).join(',')).join('\r\n');
+  downloadBlob(new Blob([csv],{type:'text/csv;charset=utf-8'}), fileBase()+'.csv');
+}
+function exportExcel(){
+  calc();
+  $('expMsg').textContent='';
+  if(typeof XLSX==='undefined'){
+    exportCSV();
+    $('expMsg').textContent='Excel 元件未載入（可能沒有網路），已改為匯出 CSV 檔，可用 Excel 直接開啟。';
+    return;
+  }
+  try{
+    const aoa=buildAOA();
+    const ws=XLSX.utils.aoa_to_sheet(aoa);
+    ws['!cols']=[{wch:24},{wch:12},{wch:10},{wch:14},{wch:18},{wch:12},{wch:28}];
+    // number formats
+    const hdr=aoa.findIndex(r=>r[0]==='名稱');
+    for(let i=hdr+1;i<aoa.length;i++){
+      const c=ws[XLSX.utils.encode_cell({r:i,c:3})]; if(c&&c.t==='n') c.z='0.000';
+      const e=ws[XLSX.utils.encode_cell({r:i,c:4})]; if(e&&e.t==='n') e.z='0.000';
+    }
+    for(let i=3;i<8;i++){ const c=ws[XLSX.utils.encode_cell({r:i,c:1})]; if(c&&c.t==='n') c.z='0.00'; }
+    const wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, '乾式染料');
+    const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+    downloadBlob(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), fileBase()+'.xlsx');
+    $('expMsg').className='okmsg'; $('expMsg').textContent='已匯出 '+fileBase()+'.xlsx';
+  }catch(e){
+    exportCSV();
+    $('expMsg').className='warn'; $('expMsg').textContent='Excel 匯出失敗，已改為匯出 CSV 檔。';
+  }
+}
+$('exportBtn').onclick=exportExcel;
+$('add').onclick=()=>{ addRow('','owf',''); calc(); };
+$('reset').onclick=loadExample;
+['fw','lr','aux','sample','date'].forEach(id=>$(id).addEventListener('input',calc));
+$('xlNote').textContent = typeof XLSX==='undefined' ? 'Excel 元件未載入時，會改為匯出 CSV（可用 Excel 開啟）。' : '';
+loadExample();
+</script>
+</body>
+</html>
