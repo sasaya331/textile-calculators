@@ -24,19 +24,33 @@
   .total{background:#E6ECF4;font-weight:700}
   .warn{color:#b3261e;font-size:13px;margin-top:8px}
   .note{font-size:12.5px;color:#5a6b80;line-height:1.6}
-  #tbl2 th:nth-child(4){background:#F2A900;color:#1c2733;font-size:16px}
-  #tbl2 tbody td:nth-child(4){background:#FFF4D1;font-weight:800;font-size:20px;color:#1F3A5F;border-left:3px solid #F2A900;border-right:3px solid #F2A900}
+  #tbl2 th:nth-child(3){background:#F2A900;color:#1c2733;font-size:16px}
+  #tbl2 tbody td:nth-child(3){background:#FFF4D1;font-weight:800;font-size:20px;color:#1F3A5F;border-left:3px solid #F2A900;border-right:3px solid #F2A900}
   #tbl2 tfoot td:nth-child(2){background:#FFE7A3;font-weight:800;font-size:18px;border-left:3px solid #F2A900;border-right:3px solid #F2A900}
-  #tbl2 td:nth-child(5),#tbl2 th:nth-child(5){color:#8a97a8}
+  #tbl2 td:nth-child(4),#tbl2 th:nth-child(4){color:#8a97a8}
+
+  .tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .h3{font-size:14.5px;color:#1F3A5F;font-weight:700;margin:14px 0 8px}
+  .h3:first-of-type{margin-top:0}
+  .kv{display:inline-block;background:#E6ECF4;border-radius:6px;padding:6px 12px;font-weight:700;margin:0 0 6px}
+  .hint{background:#FFF4D1;border-left:4px solid #F2A900;border-radius:6px;padding:8px 12px;font-size:14px;font-weight:700;color:#1F3A5F;margin-bottom:10px}
+  .subh{font-size:13px;color:#3a4a5c;font-weight:700;margin:12px 0 6px}
+  @media (max-width:600px){
+    body{padding:10px}
+    th,td{padding:6px 5px;font-size:13.5px}
+    #tbl2 tbody td:nth-child(3){font-size:17px}
+    #tbl2 tfoot td:nth-child(2){font-size:16px}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>液態染料配液計算</h1>
-  <div class="sub">填入總量、目標濃度和每支染料的含量，下面會自動算出要秤多少染料和水。</div>
+  <div class="sub">在上方「一、填寫資料」填好所有欄位，下方「二、計算結果」會自動算出母液配法和染浴用量。</div>
 
   <div class="card">
-    <h2>1. 配液條件</h2>
+    <h2>一、填寫資料</h2>
+    <div class="subh">配液條件（母液）</div>
     <div class="grid">
       <div><label>配好的溶液總重（g）</label><input id="total" type="number" value="200" min="0" step="any"></div>
       <div><label>目標濃度（%）</label><input id="conc" type="number" value="3" min="0" step="any"></div>
@@ -51,37 +65,46 @@
           <option value="same">全部配在同一瓶（每支各占目標濃度）</option>
         </select></div>
     </div>
-  </div>
-
-  <div class="card">
-    <h2>2. 染料（含量可自己填）</h2>
-    <table id="tbl">
-      <thead><tr><th>染料名稱</th><th>染料含量（%）</th><th class="num">純染料（g）</th><th class="num">液態染料（g）</th><th class="num">加水（g）</th><th></th></tr></thead>
-      <tbody></tbody>
-      <tfoot></tfoot>
-    </table>
-    <div style="margin-top:10px"><button onclick="addRow('',25)">＋ 新增染料</button></div>
-    <div id="warn" class="warn"></div>
-  </div>
-
-  <div class="card">
-    <h2>3. 依布重計算染浴用量（o.w.f.）</h2>
+    <div class="subh">染浴（依布重計算，o.w.f.）</div>
     <div class="grid">
       <div><label>布重（g）</label><input id="fw" type="number" value="10" min="0" step="any"></div>
       <div><label>浴比 1 :</label><input id="lr" type="number" value="10" min="0" step="any"></div>
-      <div><label>染浴總重（g）</label><input id="bath" type="text" disabled></div>
+      <div><label>助劑等其他液體（g，選填）</label><input id="aux" type="number" value="0" min="0" step="any"></div>
     </div>
-    <table id="tbl2" style="margin-top:12px">
-      <thead><tr><th>染料</th><th>用量（% o.w.f.）</th><th class="num">純染料（g）</th><th class="num">★ 吸取母液（g）<br><span style="font-size:12px;font-weight:600">配好母液後秤這欄</span></th><th class="num">沒配母液時：<br>直接秤液態染料（g）</th></tr></thead>
+    <div class="subh">染料（含量和用量可自己填）</div>
+    <div class="tblwrap">
+    <table id="tbl">
+      <thead><tr><th>染料名稱</th><th>染料含量（%）</th><th>用量（% o.w.f.）</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    </div>
+    <div style="margin-top:10px"><button onclick="addRow('',25)">＋ 新增染料</button></div>
+  </div>
+
+  <div class="card">
+    <h2>二、計算結果</h2>
+    <div class="hint">配母液→看★吸取母液；不配母液→看最右欄</div>
+
+    <div class="h3">（a）母液配法</div>
+    <div class="tblwrap">
+    <table id="tblR">
+      <thead><tr><th>染料名稱</th><th class="num">純染料（g）</th><th class="num">液態染料（g）</th><th class="num">加水（g）</th></tr></thead>
       <tbody></tbody>
       <tfoot></tfoot>
     </table>
-    <div id="warn2" class="warn"></div>
-    <div class="note" style="margin-top:8px">母液就是上面第 1、2 步配好的溶液。母液 1 g 約等於 1 mL（稀溶液）。<br>
-    純染料 = 布重 × 用量% ÷ 100；吸取母液 = 純染料 ÷ 母液中純染料濃度；染浴總重 = 布重 × 浴比；補水 = 染浴總重 − 所有母液 − 助劑。</div>
-    <div class="grid" style="margin-top:10px">
-      <div><label>助劑等其他液體（g，選填）</label><input id="aux" type="number" value="0" min="0" step="any"></div>
     </div>
+    <div id="warn" class="warn"></div>
+
+    <div class="h3">（b）染浴用量（o.w.f.）</div>
+    <div class="kv">染浴總重（g）：<span id="bath">—</span></div>
+    <div class="tblwrap">
+    <table id="tbl2">
+      <thead><tr><th>染料</th><th class="num">純染料（g）</th><th class="num">★ 吸取母液（g）<br><span style="font-size:12px;font-weight:600">配好母液後秤這欄</span></th><th class="num">沒配母液時：<br>直接秤液態染料（g）</th></tr></thead>
+      <tbody></tbody>
+      <tfoot></tfoot>
+    </table>
+    </div>
+    <div id="warn2" class="warn"></div>
   </div>
 
   <div class="card note">
@@ -89,18 +112,22 @@
     純染料 = 總重 × 目標濃度 ÷ 100<br>
     液態染料 = 純染料 ÷ 染料含量（以原液計時，液態染料 = 總重 × 目標濃度 ÷ 100）<br>
     加水 = 總重 − 液態染料（同一瓶時 = 總重 − 所有液態染料加總）<br>
-    染料含量如果是範圍（例如 25–30%），建議跟廠商要該批 COA 的實際含量；不確定時可分別填上下限比較差異。
+    染料含量如果是範圍（例如 25–30%），建議跟廠商要該批 COA 的實際含量；不確定時可分別填上下限比較差異。<br><br>
+    母液就是（a）配好的溶液。母液 1 g 約等於 1 mL（稀溶液）。<br>
+    純染料 = 布重 × 用量% ÷ 100；吸取母液 = 純染料 ÷ 母液中純染料濃度；染浴總重 = 布重 × 浴比；補水 = 染浴總重 − 所有母液 − 助劑。
   </div>
 </div>
 
 <script>
-const tbody=document.querySelector('#tbl tbody'), tfoot=document.querySelector('#tbl tfoot');
+const tbody=document.querySelector('#tbl tbody'), tfoot=document.querySelector('#tblR tfoot');
 function f(x){return isFinite(x)?x.toFixed(2):'—'}
-function addRow(name,content){
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function addRow(name,content,o){
+  if(o===undefined)o=1;
   const tr=document.createElement('tr');
-  tr.innerHTML=`<td><input class="nm" value="${name}" placeholder="例如 酸性染料"></td>
+  tr.innerHTML=`<td><input class="nm" value="${esc(name)}" placeholder="例如 酸性染料"></td>
   <td><input class="ct" type="number" value="${content}" min="0" step="any"></td>
-  <td class="num pd"></td><td class="num lq"></td><td class="num wt"></td>
+  <td><input class="ow" type="number" value="${o}" min="0" step="any"></td>
   <td><button class="del" title="刪除">✕</button></td>`;
   tr.querySelector('.del').onclick=()=>{tr.remove();calc()};
   tr.querySelectorAll('input').forEach(i=>i.oninput=calc);
@@ -111,72 +138,52 @@ function calc(){
   const b=basis.value, m=mode.value;
   let sumL=0,sumP=0,warn='';
   const rows=[...tbody.querySelectorAll('tr')];
-  rows.forEach(tr=>{
+  const rb=document.querySelector('#tblR tbody'); rb.innerHTML='';
+  rows.forEach((tr,i)=>{
     const ct=parseFloat(tr.querySelector('.ct').value);
+    const nm=tr.querySelector('.nm').value||('染料'+(i+1));
     let pure,liq;
     if(b==='product'){liq=T*C/100;pure=isFinite(ct)&&ct>0?liq*ct/100:NaN;}
     else{pure=T*C/100;liq=ct>0?pure/(ct/100):NaN;}
     tr.querySelector('.ct').disabled=false;
-    tr.querySelector('.pd').textContent=f(pure);
-    tr.querySelector('.lq').textContent=f(liq);
-    tr.querySelector('.wt').textContent=m==='separate'?f(T-liq):'見合計';
+    const r=document.createElement('tr');
+    r.innerHTML=`<td>${esc(nm)}</td><td class="num pd">${f(pure)}</td><td class="num lq">${f(liq)}</td><td class="num wt">${m==='separate'?f(T-liq):'見合計'}</td>`;
+    rb.appendChild(r);
     if(m==='separate'&&liq>T)warn='有染料的用量超過總重，請檢查含量或濃度。';
     sumL+=isFinite(liq)?liq:0; sumP+=isFinite(pure)?pure:0;
   });
   if(m==='same'){
-    tfoot.innerHTML=`<tr class="total"><td colspan="2">同一瓶合計</td><td class="num">${f(sumP)}</td><td class="num">${f(sumL)}</td><td class="num">${f(T-sumL)}</td><td></td></tr>`;
+    tfoot.innerHTML=`<tr class="total"><td>同一瓶合計</td><td class="num">${f(sumP)}</td><td class="num">${f(sumL)}</td><td class="num">${f(T-sumL)}</td></tr>`;
     if(sumL>T)warn='液態染料加總超過總重，無法配出，請降低濃度或增加總重。';
   } else tfoot.innerHTML='';
   document.getElementById('warn').textContent=warn;
+  calc2();
 }
 
-const owf={};
-function update2(){
+function calc2(){
   const C=parseFloat(conc.value)||0, b=basis.value;
-  const W=parseFloat(fw.value)||0, L=parseFloat(lr.value)||0, A=parseFloat(aux.value)||0, B=W*L;
-  let sumS=0,sumD=0;
-  const r2=[...document.querySelectorAll('#tbl2 tbody tr')];
-  [...tbody.querySelectorAll('tr')].forEach((tr,i)=>{
-    const ct=parseFloat(tr.querySelector('.ct').value);
-    const pure=W*(owf[i]||0)/100;
-    const sp=b==='pure'?C/100:C/100*ct/100;
-    const stock=sp>0?pure/sp:NaN, direct=ct>0?pure/(ct/100):NaN;
-    sumS+=isFinite(stock)?stock:0; sumD+=isFinite(direct)?direct:0;
-    const td=r2[i].querySelectorAll('td'); td[2].textContent=f(pure); td[3].textContent=f(stock); td[4].textContent=f(direct);
-  });
-  const ft=document.querySelectorAll('#tbl2 tfoot td'); ft[1].textContent=f(B-sumS-A); ft[2].textContent=f(B-sumD-A);
-  warn2.textContent=(B-sumS-A<0)?'母液加總超過染浴總重：請提高母液濃度、加大浴比或改用直接加液態染料。':'';
-}
-
-function calc2(rebuild=true){
-  if(!rebuild){return update2();}
-  const T=parseFloat(total.value)||0, C=parseFloat(conc.value)||0, b=basis.value;
   const W=parseFloat(fw.value)||0, L=parseFloat(lr.value)||0, A=parseFloat(aux.value)||0;
-  const B=W*L; bath.value=f(B);
+  const B=W*L; bath.textContent=f(B);
   const tb=document.querySelector('#tbl2 tbody'); tb.innerHTML='';
   let sumS=0,sumD=0,w='';
   [...tbody.querySelectorAll('tr')].forEach((tr,i)=>{
     const nm=tr.querySelector('.nm').value||('染料'+(i+1));
     const ct=parseFloat(tr.querySelector('.ct').value);
-    const key=i; if(owf[key]===undefined) owf[key]=1;
-    const pure=W*owf[key]/100;
+    const ov=parseFloat(tr.querySelector('.ow').value)||0;
+    const pure=W*ov/100;
     const stockPure = b==='pure' ? C/100 : C/100*ct/100;   // 母液中純染料比例
     const stock = stockPure>0 ? pure/stockPure : NaN;
     const direct = ct>0 ? pure/(ct/100) : NaN;
     sumS+=isFinite(stock)?stock:0; sumD+=isFinite(direct)?direct:0;
     const r=document.createElement('tr');
-    r.innerHTML=`<td>${nm}</td><td><input type="number" value="${owf[key]}" min="0" step="any"></td><td class="num">${f(pure)}</td><td class="num">${f(stock)}</td><td class="num">${f(direct)}</td>`;
-    const inp=r.querySelector('input');
-    inp.oninput=()=>{owf[key]=parseFloat(inp.value)||0;calc2(false);};
+    r.innerHTML=`<td>${esc(nm)}</td><td class="num">${f(pure)}</td><td class="num">${f(stock)}</td><td class="num">${f(direct)}</td>`;
     tb.appendChild(r);
   });
-  document.querySelector('#tbl2 tfoot').innerHTML=`<tr class="total"><td colspan="3">補水到染浴總重（g）</td><td class="num">${f(B-sumS-A)}</td><td class="num">${f(B-sumD-A)}</td></tr>`;
+  document.querySelector('#tbl2 tfoot').innerHTML=`<tr class="total"><td colspan="2">補水到染浴總重（g）</td><td class="num">${f(B-sumS-A)}</td><td class="num">${f(B-sumD-A)}</td></tr>`;
   if(B-sumS-A<0) w='母液加總超過染浴總重：請提高母液濃度、加大浴比或改用直接加液態染料。';
   warn2.textContent=w;
 }
-const _calc=calc; calc=function(){_calc();calc2();};
-['fw','lr','aux'].forEach(id=>document.getElementById(id).addEventListener('input',calc2));
-['total','conc','basis','mode'].forEach(id=>document.getElementById(id).addEventListener('input',calc));
+['fw','lr','aux','total','conc','basis','mode'].forEach(id=>document.getElementById(id).addEventListener('input',calc));
 addRow('酸性染料',27.5);
 addRow('反應染料',25);
 </script>
