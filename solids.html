@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>固含量計算機</title>
+<style>
+  body{font-family:"PingFang TC","Microsoft JhengHei",Arial,sans-serif;background:#F4F6FA;color:#1c2733;margin:0;padding:16px}
+  .wrap{max-width:980px;margin:0 auto}
+  .back{display:inline-block;font-size:13px;color:#1F3A5F;text-decoration:none;margin-bottom:6px}
+  h1{color:#1F3A5F;font-size:22px;margin:4px 0 4px}
+  .sub{color:#5a6b80;font-size:13px;margin-bottom:14px}
+  .card{background:#fff;border-radius:10px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .card h2{font-size:16px;color:#1F3A5F;margin:0 0 10px}
+  input{font-size:16px;padding:7px 9px;border:1px solid #c5cfdb;border-radius:6px;width:100%;box-sizing:border-box;background:#FFFDF5}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  th{background:#1F3A5F;color:#fff;font-weight:600;padding:8px;text-align:left}
+  td{padding:6px 8px;border-bottom:1px solid #e3e8ef;vertical-align:middle}
+  td input{padding:6px}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+  th.num{text-align:right}
+  td.out{color:#3a4a5c}
+  th.k{background:#F2A900;color:#1c2733;font-size:16px;text-align:right}
+  td.pct{background:#FFF4D1;font-weight:800;font-size:20px;color:#1F3A5F;border-left:3px solid #F2A900;border-right:3px solid #F2A900}
+  td.hint{font-size:12.5px;color:#b3261e;padding-top:0}
+  tr.hintrow td{border-bottom:1px solid #e3e8ef}
+  tr.hintrow.ok td{padding:0;border-bottom:1px solid #e3e8ef}
+  button{background:#1F3A5F;color:#fff;border:0;border-radius:6px;padding:8px 14px;font-size:14px;cursor:pointer}
+  button.sec{background:#e3e8ef;color:#1F3A5F}
+  button.del{background:#c9d3e0;color:#1F3A5F;padding:5px 10px}
+  .note{font-size:12.5px;color:#5a6b80;line-height:1.6}
+  .legend{display:inline-block;padding:1px 8px;border-radius:4px;background:#FFF4D1;border:1px solid #F2A900;color:#1F3A5F;font-weight:700}
+  .mode{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#E6ECF4;border-radius:8px;padding:10px 12px;margin-bottom:10px}
+  .mode label{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:#1F3A5F;cursor:pointer}
+  .mode input[type=checkbox]{width:20px;height:20px}
+  .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;background:#fff;border:1px solid #1F3A5F;color:#1F3A5F}
+  .badge.on{background:#1F3A5F;color:#fff}
+  th small,td small{font-size:12px;font-weight:600}
+  .scroll{overflow-x:auto}
+  .sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+  .sum .box{background:#F4F6FA;border-radius:8px;padding:10px 12px}
+  .sum .box.keybox{background:#FFF4D1;border:2px solid #F2A900}
+  .sum .l{font-size:13px;color:#3a4a5c}
+  .sum .v{font-size:22px;font-weight:800;color:#1F3A5F;font-variant-numeric:tabular-nums}
+  @media (max-width:760px){
+    body{padding:10px}
+    .card{padding:10px}
+    #tbl,#tbl thead,#tbl tbody,#tbl tr,#tbl td{display:block}
+    #tbl thead{display:none}
+    #tbl tr.row{border:1px solid #d8e0ea;border-bottom:0;border-radius:8px 8px 0 0;margin-top:10px;padding:6px;background:#fff}
+    #tbl tr.hintrow{border:1px solid #d8e0ea;border-top:0;border-radius:0 0 8px 8px;margin-bottom:4px;background:#fff}
+    #tbl td{border-bottom:0;display:flex;align-items:center;gap:8px;padding:4px 4px}
+    #tbl td::before{content:attr(data-l);flex:0 0 42%;font-size:13px;color:#3a4a5c}
+    #tbl td.num{justify-content:flex-end}
+    #tbl td.out::after{content:" g";font-size:12px;color:#5a6b80}
+    #tbl td.pct{border-radius:6px;justify-content:flex-end}
+    #tbl td.pct::before{color:#1F3A5F}
+    #tbl tr.hintrow td::before{content:""}
+    #tbl tr.hintrow.ok{display:none}
+    #tbl tr.hintrow td{padding:2px 8px 6px}
+    #tbl td.del::before{content:""}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="index.html">← 回我布想算首頁</a>
+  <h1>固含量計算機</h1>
+  <div class="sub">填入鋁盤空重、烘乾前重量和烘乾後重量（含鋁盤），自動算出固含量與水分／揮發份。</div>
+
+  <div class="card">
+    <h2>樣品量測與固含量</h2>
+    <div class="mode">
+      <label><input type="checkbox" id="withpan"> 烘乾前重量含鋁盤</label>
+      <span class="badge" id="modebadge">目前：烘乾前重量「不含」鋁盤（樣品淨重）</span>
+    </div>
+    <div class="note" style="margin-bottom:8px">黃色框是要自己填的；<span class="legend">★ 黃色底</span> 是算出來的固含量。同一樣品重複量測時可新增多列，下方會顯示平均。</div>
+    <div class="scroll">
+    <table id="tbl">
+      <thead><tr>
+        <th>樣品名稱</th>
+        <th class="num">鋁盤空重 (g)</th>
+        <th class="num" id="hbefore">烘乾前重量 (g)<br><small>不含鋁盤</small></th>
+        <th class="num">烘乾後重量 (g)<br><small>含鋁盤</small></th>
+        <th class="num" id="hwet">樣品濕重 (g)</th>
+        <th class="num">乾重 (g)</th>
+        <th class="k">★ 固含量 (%)<br><small>★ 這欄是結果</small></th>
+        <th class="num">水分／揮發份 (%)</th>
+        <th style="width:44px"></th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+    </div>
+    <div style="margin-top:10px">
+      <button id="add">＋ 新增樣品</button>
+      <button id="reset" class="sec">↺ 回到範例</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>統計（有效列）</h2>
+    <div class="sum">
+      <div class="box"><div class="l">有效樣品數</div><div class="v" id="scount">—</div></div>
+      <div class="box keybox"><div class="l">★ 平均固含量</div><div class="v" id="savg">—</div></div>
+      <div class="box"><div class="l">標準差（樣本，n−1）</div><div class="v" id="ssd">—</div></div>
+      <div class="box"><div class="l">平均水分／揮發份</div><div class="v" id="smoist">—</div></div>
+    </div>
+    <div class="note" style="margin-top:8px">只計算有正確算出結果的列；空白或有問題的列不列入。標準差需 2 列以上。</div>
+  </div>
+
+  <div class="card note">
+    <b>計算方式</b><br>
+    <b>模式一：烘乾前重量不含鋁盤</b>（預設，未勾選「烘乾前重量含鋁盤」）<br>
+    ・樣品濕重 ＝ 烘乾前重量<br>
+    ・乾重 ＝ 烘乾後重量（含鋁盤）－ 鋁盤空重<br>
+    ・固含量 (%) ＝ 乾重 ÷ 樣品濕重 × 100<br>
+    ・水分／揮發份 (%) ＝ 100 － 固含量<br>
+    範例：鋁盤 2.000 g、烘乾前 5.000 g、烘乾後含鋁盤 3.500 g → 樣品濕重 5.000 g、乾重 3.500 － 2.000 ＝ 1.500 g、固含量 ＝ 1.500 ÷ 5.000 × 100 ＝ <b>30.00%</b>，水分／揮發份 70.00%。<br><br>
+    <b>模式二：烘乾前重量含鋁盤</b>（勾選「烘乾前重量含鋁盤」）<br>
+    ・樣品濕重 ＝ 烘乾前重量（含鋁盤）－ 鋁盤空重<br>
+    ・其餘（乾重、固含量、水分／揮發份）算法同模式一。<br>
+    範例：鋁盤 2.000 g、烘乾前含鋁盤 7.000 g、烘乾後含鋁盤 3.500 g → 樣品濕重 7.000 － 2.000 ＝ 5.000 g、乾重 1.500 g、固含量 ＝ <b>30.00%</b>。<br><br>
+    同一列的鋁盤空重會同時用來算樣品濕重（模式二）與乾重。若同一樣品換了不同鋁盤，請以同一鋁盤的空重填寫。<br>
+    若出現「乾重大於濕重」、「樣品濕重 ≤ 0」等提示，通常是勾選模式與實際秤重方式不符，或重量填錯，請確認後再看結果。
+  </div>
+</div>
+
+<script>
+const tbody=document.querySelector('#tbl tbody');
+const chk=document.getElementById('withpan');
+function num(v){ v=String(v).trim(); if(v==='') return null; const x=Number(v); return isFinite(x)?x:null; }
+function f2(x){ const r=Math.round(x*100)/100; return (Object.is(r,-0)?0:r).toFixed(2); }
+function f3(x){ const r=Math.round(x*1000)/1000; return (Object.is(r,-0)?0:r).toFixed(3); }
+let seq=0;
+function addRow(name,pan,before,after){
+  seq++;
+  const tr=document.createElement('tr'); tr.className='row';
+  const hr=document.createElement('tr'); hr.className='hintrow ok';
+  tr.innerHTML='<td data-l="樣品名稱"><input class="nm" type="text" placeholder="（選填）" value="'+(name??'').replace(/"/g,'&quot;')+'"></td>'
+    +'<td data-l="鋁盤空重 (g)"><input class="pan num" type="number" step="any" inputmode="decimal" value="'+(pan??'')+'"></td>'
+    +'<td data-l="烘乾前重量 (g)" class="cbefore"><input class="before num" type="number" step="any" inputmode="decimal" value="'+(before??'')+'"></td>'
+    +'<td data-l="烘乾後重量含鋁盤 (g)"><input class="after num" type="number" step="any" inputmode="decimal" value="'+(after??'')+'"></td>'
+    +'<td data-l="樣品濕重 (g)" class="num out wet">—</td>'
+    +'<td data-l="乾重 (g)" class="num out dry">—</td>'
+    +'<td data-l="★ 固含量 (%)" class="num pct">—</td>'
+    +'<td data-l="水分／揮發份 (%)" class="num out moist">—</td>'
+    +'<td data-l="" class="del"><button class="del" title="刪除">✕</button></td>';
+  hr.innerHTML='<td colspan="9" class="hint"></td>';
+  tr.querySelector('button.del').onclick=()=>{tr.remove();hr.remove();calc()};
+  tr.querySelectorAll('input').forEach(i=>i.addEventListener('input',calc));
+  tbody.appendChild(tr); tbody.appendChild(hr);
+}
+function calc(){
+  const on=chk.checked;
+  const modeTxt=on?'含鋁盤':'不含鋁盤';
+  document.getElementById('modebadge').textContent=on?'目前：烘乾前重量「含」鋁盤':'目前：烘乾前重量「不含」鋁盤（樣品淨重）';
+  document.getElementById('modebadge').className='badge'+(on?' on':'');
+  document.getElementById('hbefore').innerHTML='烘乾前重量 (g)<br><small>'+modeTxt+'</small>';
+  document.getElementById('hwet').innerHTML='樣品濕重 (g)<br><small>'+(on?'烘乾前－鋁盤':'＝烘乾前')+'</small>';
+  const vals=[];
+  tbody.querySelectorAll('tr.row').forEach(tr=>{
+    const hr=tr.nextElementSibling;
+    const on2=on;
+    tr.querySelector('.cbefore').setAttribute('data-l','烘乾前重量 (g，'+modeTxt+')');
+    const rawP=tr.querySelector('.pan').value.trim(), rawB=tr.querySelector('.before').value.trim(), rawA=tr.querySelector('.after').value.trim();
+    const pan=num(rawP), before=num(rawB), after=num(rawA);
+    const wetEl=tr.querySelector('.wet'), dryEl=tr.querySelector('.dry'), pctEl=tr.querySelector('.pct'), moEl=tr.querySelector('.moist');
+    const show=(wet,dry,pct,moist,hint)=>{
+      wetEl.textContent=wet===null?'—':f3(wet);
+      dryEl.textContent=dry===null?'—':f3(dry);
+      pctEl.textContent=pct===null?'—':f2(pct)+'%';
+      moEl.textContent=moist===null?'—':f2(moist)+'%';
+      hr.querySelector('td').textContent=hint||'';
+      hr.className='hintrow'+(hint?'':' ok');
+    };
+    const blank=rawP===''&&rawB===''&&rawA==='';
+    if(blank){ show(null,null,null,null,''); return; }
+    if([rawP,rawB,rawA].some(v=>v!==''&&num(v)===null)){ show(null,null,null,null,'請輸入數字。'); return; }
+    if(pan===null||before===null||after===null){ show(null,null,null,null,'請填齊鋁盤空重、烘乾前重量、烘乾後重量。'); return; }
+    if(pan<0||before<0||after<0){ show(null,null,null,null,'重量不能是負值。'); return; }
+    const wet=on2?before-pan:before;
+    const dry=after-pan;
+    if(wet<=1e-12){ show(wet,dry,null,null,on2?'樣品濕重 ≤ 0：烘乾前重量（含鋁盤）應大於鋁盤空重。':'樣品濕重 ≤ 0，請確認烘乾前重量。'); return; }
+    if(dry<-1e-12){ show(wet,dry,null,null,'乾重 < 0：烘乾後重量（含鋁盤）應大於鋁盤空重。'); return; }
+    const dry2=Math.abs(dry)<1e-12?0:dry;
+    if(dry2>wet+1e-9){ show(wet,dry2,null,null,'乾重大於濕重，請確認數值'+(on?'。':'；若烘乾前重量其實有含鋁盤，請勾選上方選項。')); return; }
+    const pct=dry2/wet*100;
+    show(wet,dry2,pct,100-pct,'');
+    vals.push(pct);
+  });
+  const n=vals.length;
+  document.getElementById('scount').textContent=String(n);
+  if(n===0){ document.getElementById('savg').textContent='—'; document.getElementById('ssd').textContent='—'; document.getElementById('smoist').textContent='—'; return; }
+  const avg=vals.reduce((a,b)=>a+b,0)/n;
+  document.getElementById('savg').textContent=f2(avg)+'%';
+  document.getElementById('smoist').textContent=f2(100-avg)+'%';
+  if(n>=2){ const sd=Math.sqrt(vals.reduce((a,b)=>a+(b-avg)*(b-avg),0)/(n-1)); document.getElementById('ssd').textContent=f2(sd)+'%'; }
+  else document.getElementById('ssd').textContent='—';
+}
+function loadExample(){ tbody.innerHTML=''; addRow('範例','2.000','5.000','3.500'); chk.checked=false; calc(); }
+document.getElementById('add').onclick=()=>{addRow('','','','');calc()};
+document.getElementById('reset').onclick=loadExample;
+chk.addEventListener('change',calc);
+loadExample();
+</script>
+</body>
+</html>
