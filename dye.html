@@ -42,6 +42,13 @@
   body.nostock #tbl2 td:nth-child(4){color:#1F3A5F}
   body.nostock #tbl2 tbody td:nth-child(4){background:#FFF4D1;font-weight:800;font-size:20px;border-left:3px solid #F2A900;border-right:3px solid #F2A900}
   body.nostock #tbl2 tfoot td:nth-child(3){background:#FFE7A3;font-weight:800;font-size:18px;border-left:3px solid #F2A900;border-right:3px solid #F2A900}
+  .waterbox{background:#FFF4D1;border:3px solid #F2A900;border-radius:10px;padding:12px 16px;margin:0 0 12px;color:#1F3A5F}
+  .waterbox .wl{font-size:18px;font-weight:800}
+  .waterbox .wv{font-size:36px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2;margin:2px 0}
+  .waterbox .wc{font-size:14px;font-weight:600;color:#3a4a5c}
+  .waterbox .ww{font-size:13px;color:#b3261e;margin-top:4px}
+  #tbl2 tfoot td{font-size:17px;font-weight:800}
+  #tbl2 tfoot td:nth-child(2),body.nostock #tbl2 tfoot td:nth-child(3){font-size:24px}
   .fh{font-size:12px;color:#5a6b80;line-height:1.5;margin-top:4px}
   .subh{font-size:13px;color:#3a4a5c;font-weight:700;margin:12px 0 6px}
   @media (max-width:600px){
@@ -50,6 +57,10 @@
     #tbl2 tbody td:nth-child(3){font-size:17px}
     body.nostock #tbl2 tbody td:nth-child(4){font-size:17px}
     #tbl2 tfoot td:nth-child(2){font-size:16px}
+    .waterbox .wl{font-size:16px}
+    .waterbox .wv{font-size:32px}
+    #tbl2 tfoot td{font-size:15px}
+    #tbl2 tfoot td:nth-child(2),body.nostock #tbl2 tfoot td:nth-child(3){font-size:20px}
   }
 </style>
 </head>
@@ -98,6 +109,12 @@
 
   <div class="card">
     <h2>二、計算結果</h2>
+    <div class="waterbox" id="waterbox">
+      <div class="wl" id="waterLabel">★ 要加的水量</div>
+      <div class="wv"><span id="waterVal">—</span> g</div>
+      <div class="wc">染浴總重：<span id="waterBath">—</span> g</div>
+      <div class="ww" id="waterWarn"></div>
+    </div>
     <div class="hint" id="hint">直接秤液態染料，再補水到染浴總重。</div>
 
     <div id="stockRes" class="stockonly">
@@ -199,6 +216,15 @@ function calc2(){
   document.querySelector('#tbl2 tfoot').innerHTML=`<tr class="total"><td colspan="2">補水到染浴總重（g）</td><td class="num">${f(B-sumS-A)}</td><td class="num">${f(B-sumD-A)}</td></tr>`;
   if(B-sumS-A<0) w='母液加總超過染浴總重：請提高母液濃度、加大浴比或改用直接加液態染料。';
   warn2.textContent=w;
+  // 要加的水量摘要（只顯示，不改計算）
+  const on=document.getElementById('useStock').checked;
+  const wv=on?(B-sumS-A):(B-sumD-A);
+  const okW=isFinite(wv)&&wv>=0;
+  document.getElementById('waterLabel').textContent=on?'★ 要加的水量（用母液時）':'★ 要加的水量';
+  document.getElementById('waterVal').textContent=okW?f(wv):'—';
+  document.getElementById('waterBath').textContent=f(B);
+  document.getElementById('waterWarn').textContent=okW?'':(w||(wv<0?'染液加總超過染浴總重，無法補水：請加大浴比或減少用量。':'請檢查輸入的數值。'));
+  document.querySelectorAll('#tbl2 tfoot td.num').forEach(td=>{if(td.textContent.trim().startsWith('-'))td.textContent='—';});
 }
 function applyStock(){
   const on=document.getElementById('useStock').checked;
