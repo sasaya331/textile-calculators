@@ -34,6 +34,7 @@
   .h3:first-of-type{margin-top:0}
   .kv{display:inline-block;background:#E6ECF4;border-radius:6px;padding:6px 12px;font-weight:700;margin:0 0 6px}
   .hint{background:#FFF4D1;border-left:4px solid #F2A900;border-radius:6px;padding:8px 12px;font-size:14px;font-weight:700;color:#1F3A5F;margin-bottom:10px}
+  .fh{font-size:12px;color:#5a6b80;line-height:1.5;margin-top:4px}
   .subh{font-size:13px;color:#3a4a5c;font-weight:700;margin:12px 0 6px}
   @media (max-width:600px){
     body{padding:10px}
@@ -50,21 +51,6 @@
 
   <div class="card">
     <h2>一、填寫資料</h2>
-    <div class="subh">配液條件（母液）</div>
-    <div class="grid">
-      <div><label>配好的溶液總重（g）</label><input id="total" type="number" value="200" min="0" step="any"></div>
-      <div><label>目標濃度（%）</label><input id="conc" type="number" value="3" min="0" step="any"></div>
-      <div><label>濃度基準</label>
-        <select id="basis">
-          <option value="pure">以純染料計（會用到染料含量）</option>
-          <option value="product">以液態染料原液計（不看含量）</option>
-        </select></div>
-      <div><label>配法</label>
-        <select id="mode">
-          <option value="separate">每支染料各配一瓶</option>
-          <option value="same">全部配在同一瓶（每支各占目標濃度）</option>
-        </select></div>
-    </div>
     <div class="subh">染浴（依布重計算，o.w.f.）</div>
     <div class="grid">
       <div><label>布重（g）</label><input id="fw" type="number" value="10" min="0" step="any"></div>
@@ -79,6 +65,22 @@
     </table>
     </div>
     <div style="margin-top:10px"><button onclick="addRow('',25)">＋ 新增染料</button></div>
+    <div class="subh">配液條件（母液）</div>
+    <div class="fh" style="margin:-2px 0 8px">先把染料稀釋成母液再吸取，用量小時比較好秤準；不配母液可略過此欄，直接看結果最右欄。</div>
+    <div class="grid">
+      <div><label>配好的溶液總重（g）</label><input id="total" type="number" value="200" min="0" step="any"><div class="fh">總重＝這瓶母液要配幾克。</div></div>
+      <div><label>目標濃度（%）</label><input id="conc" type="number" value="3" min="0" step="any"><div class="fh">目標濃度＝每 100 g 母液含幾 g 染料。</div></div>
+      <div><label>濃度基準</label>
+        <select id="basis">
+          <option value="pure">以純染料計（會用到染料含量）</option>
+          <option value="product">以液態染料原液計（不看含量）</option>
+        </select><div class="fh">濃度基準＝3% 是用買來的液態原液算，還是扣掉含量後的純染料算。</div></div>
+      <div><label>配法</label>
+        <select id="mode">
+          <option value="separate">每支染料各配一瓶</option>
+          <option value="same">全部配在同一瓶（每支各占目標濃度）</option>
+        </select><div class="fh">配法＝每支染料各配一瓶，或全部染料配在同一瓶母液裡。</div></div>
+    </div>
   </div>
 
   <div class="card">
