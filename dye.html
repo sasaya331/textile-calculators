@@ -34,17 +34,26 @@
   .h3:first-of-type{margin-top:0}
   .kv{display:inline-block;background:#E6ECF4;border-radius:6px;padding:6px 12px;font-weight:700;margin:0 0 6px}
   .hint{background:#FFF4D1;border-left:4px solid #F2A900;border-radius:6px;padding:8px 12px;font-size:14px;font-weight:700;color:#1F3A5F;margin-bottom:10px}
+  input[type=checkbox]{width:auto;margin:0 6px 0 0;transform:scale(1.2)}
+  .chk{display:flex;align-items:center;font-size:15px;font-weight:700;color:#1F3A5F;cursor:pointer;margin-top:14px}
+  body.nostock .stockonly{display:none!important}
+  body.nostock #tbl2 th:nth-child(3),body.nostock #tbl2 tbody td:nth-child(3),body.nostock #tbl2 tfoot td:nth-child(2){display:none}
+  body.nostock #tbl2 th:nth-child(4){background:#F2A900;color:#1c2733;font-size:16px}
+  body.nostock #tbl2 td:nth-child(4){color:#1F3A5F}
+  body.nostock #tbl2 tbody td:nth-child(4){background:#FFF4D1;font-weight:800;font-size:20px;border-left:3px solid #F2A900;border-right:3px solid #F2A900}
+  body.nostock #tbl2 tfoot td:nth-child(3){background:#FFE7A3;font-weight:800;font-size:18px;border-left:3px solid #F2A900;border-right:3px solid #F2A900}
   .fh{font-size:12px;color:#5a6b80;line-height:1.5;margin-top:4px}
   .subh{font-size:13px;color:#3a4a5c;font-weight:700;margin:12px 0 6px}
   @media (max-width:600px){
     body{padding:10px}
     th,td{padding:6px 5px;font-size:13.5px}
     #tbl2 tbody td:nth-child(3){font-size:17px}
+    body.nostock #tbl2 tbody td:nth-child(4){font-size:17px}
     #tbl2 tfoot td:nth-child(2){font-size:16px}
   }
 </style>
 </head>
-<body>
+<body class="nostock">
 <div class="wrap">
   <h1>液態染料配液計算</h1>
   <div class="sub">在上方「一、填寫資料」填好所有欄位，下方「二、計算結果」會自動算出母液配法和染浴用量。</div>
@@ -65,6 +74,9 @@
     </table>
     </div>
     <div style="margin-top:10px"><button onclick="addRow('',25)">＋ 新增染料</button></div>
+    <label class="chk"><input type="checkbox" id="useStock">我要自己配母液</label>
+    <div class="fh">液態染料已經配好、只知道染料含量時不用勾；要先把染料稀釋成母液再吸取時才勾選。</div>
+    <div id="stockInputs" class="stockonly">
     <div class="subh">配液條件（母液）</div>
     <div class="fh" style="margin:-2px 0 8px">先把染料稀釋成母液再吸取，用量小時比較好秤準；不配母液可略過此欄，直接看結果最右欄。</div>
     <div class="grid">
@@ -81,12 +93,14 @@
           <option value="same">全部配在同一瓶（每支各占目標濃度）</option>
         </select><div class="fh">配法＝每支染料各配一瓶，或全部染料配在同一瓶母液裡。</div></div>
     </div>
+    </div>
   </div>
 
   <div class="card">
     <h2>二、計算結果</h2>
-    <div class="hint">配母液→看★吸取母液；不配母液→看最右欄</div>
+    <div class="hint" id="hint">直接秤液態染料，再補水到染浴總重。</div>
 
+    <div id="stockRes" class="stockonly">
     <div class="h3">（a）母液配法</div>
     <div class="tblwrap">
     <table id="tblR">
@@ -96,12 +110,13 @@
     </table>
     </div>
     <div id="warn" class="warn"></div>
+    </div>
 
-    <div class="h3">（b）染浴用量（o.w.f.）</div>
+    <div class="h3" id="hB">染浴用量（o.w.f.）</div>
     <div class="kv">染浴總重（g）：<span id="bath">—</span></div>
     <div class="tblwrap">
     <table id="tbl2">
-      <thead><tr><th>染料</th><th class="num">純染料（g）</th><th class="num">★ 吸取母液（g）<br><span style="font-size:12px;font-weight:600">配好母液後秤這欄</span></th><th class="num">沒配母液時：<br>直接秤液態染料（g）</th></tr></thead>
+      <thead><tr><th>染料</th><th class="num">純染料（g）</th><th class="num">★ 吸取母液（g）<br><span style="font-size:12px;font-weight:600">配好母液後秤這欄</span></th><th class="num" id="thD">★ 秤液態染料（g）</th></tr></thead>
       <tbody></tbody>
       <tfoot></tfoot>
     </table>
@@ -185,6 +200,15 @@ function calc2(){
   if(B-sumS-A<0) w='母液加總超過染浴總重：請提高母液濃度、加大浴比或改用直接加液態染料。';
   warn2.textContent=w;
 }
+function applyStock(){
+  const on=document.getElementById('useStock').checked;
+  document.body.classList.toggle('nostock',!on);
+  document.getElementById('hint').textContent=on?'配母液→看★吸取母液；不配母液→看最右欄':'直接秤液態染料，再補水到染浴總重。';
+  document.getElementById('hB').textContent=on?'（b）染浴用量（o.w.f.）':'染浴用量（o.w.f.）';
+  document.getElementById('thD').innerHTML=on?'沒配母液時：<br>直接秤液態染料（g）':'★ 秤液態染料（g）';
+  calc();
+}
+document.getElementById('useStock').addEventListener('change',applyStock);
 ['fw','lr','aux','total','conc','basis','mode'].forEach(id=>document.getElementById(id).addEventListener('input',calc));
 addRow('酸性染料',27.5);
 addRow('反應染料',25);
