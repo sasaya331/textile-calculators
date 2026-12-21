@@ -7,7 +7,9 @@
 <style>
   body{font-family:"PingFang TC","Microsoft JhengHei",Arial,sans-serif;background:#F4F6FA;color:#1c2733;margin:0;padding:16px}
   .wrap{max-width:1060px;margin:0 auto}
-  .back{display:inline-block;font-size:13px;color:#1F3A5F;text-decoration:none;margin-bottom:6px}
+  .back{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:15px;font-weight:700;text-decoration:none;background:#1F3A5F;color:#fff;border:2px solid #1F3A5F;margin:0 0 10px;box-shadow:0 1px 3px rgba(0,0,0,.12);line-height:1.3;min-height:40px;box-sizing:border-box}
+  .back:hover,.back:focus{background:#16304F;border-color:#16304F;color:#fff;text-decoration:none}
+  .back:focus-visible{outline:3px solid #F2A900;outline-offset:2px}
   h1{color:#1F3A5F;font-size:22px;margin:4px 0 4px}
   .sub{color:#5a6b80;font-size:13px;margin-bottom:14px}
   .card{background:#fff;border-radius:10px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
@@ -70,7 +72,7 @@
 </head>
 <body>
 <div class="wrap">
-  <a class="back" href="index.html">← 回我布想算首頁</a>
+  <a class="back" href="./index.html">← 回我布想算總表</a>
   <h1>水槽長度分配表</h1>
   <div class="sub">填入總長度和每個水槽的水量，自動算出「各槽平分」與「依水量比例分配」的長度；填了走速還會算出每槽的通過時間（秒和分鐘）。</div>
 
