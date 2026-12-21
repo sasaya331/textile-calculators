@@ -1,10 +1,125 @@
-<!DOCTYPE html><html lang="zh-TW"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>我布想算</title>
-<style>body{font-family:"PingFang TC","Microsoft JhengHei",Arial,sans-serif;background:#F4F6FA;margin:0;padding:24px;color:#1c2733}.w{max-width:640px;margin:0 auto}h1{color:#1F3A5F}a.c{display:block;background:#fff;border-radius:10px;padding:18px;margin:12px 0;text-decoration:none;color:#1c2733;box-shadow:0 1px 3px rgba(0,0,0,.08);border-left:5px solid #1F3A5F}a.c b{font-size:18px;color:#1F3A5F}a.c span{display:block;font-size:14px;color:#5a6b80;margin-top:4px}</style></head>
-<body><div class="w"><h1>我布想算</h1>
-<a class="c" href="stenter.html"><b>針板定型機｜溫度 × 車速比較模型</b><span>比較不同定型條件的乾燥、定型時間、熱量、能耗與產量</span></a>
-<a class="c" href="stretch.html"><b>定型測試計算表</b><span>依現場走速算出實驗定型秒數（1800 ÷ 走速），並可做布料拉伸長度的雙向計算</span></a>
-<a class="c" href="dye.html"><b>液態染料配液計算</b><span>依染料含量配母液，並依布重（o.w.f.）、浴比算出吸取母液與補水量</span></a>
-<a class="c" href="solids.html"><b>固含量計算機</b><span>填入鋁盤空重、烘乾前重量與烘乾後重量（含鋁盤），算出固含量與水分／揮發份，並可統計重複量測的平均</span></a>
-<a class="c" href="tanks.html"><b>水槽長度分配表</b><span>填入總長度與各水槽水量，算出各槽平分長度與依水量比例分配的長度，填走速還可算每槽通過秒數</span></a>
-<a class="c" href="dry-dye.html"><b>乾式染料計算機（粉體染料）</b><span>填入布重、浴比與各染料／化學品用量（可選 % o.w.f. 或 g/L），算出各自秤取量與要加的水量，並可匯出 Excel</span></a>
-</div></body></html>
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我布想算</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;padding:22px 16px 40px;color:#4a3b35;
+    font-family:"Zen Maru Gothic","Noto Sans TC","PingFang TC","Microsoft JhengHei",Arial,sans-serif;
+    background-color:#FFFBF5;
+    background-image:radial-gradient(#F6D9C9 1.4px,transparent 1.6px),radial-gradient(#D9EAD9 1.4px,transparent 1.6px);
+    background-size:28px 28px,28px 28px;background-position:0 0,14px 14px}
+  .w{max-width:760px;margin:0 auto}
+  .hero{position:relative;background:#fff;border:3px dashed #F2B8A2;border-radius:30px;padding:26px 22px 22px;text-align:center;
+    box-shadow:0 8px 22px rgba(196,140,110,.14);margin-bottom:22px;overflow:hidden}
+  .hero h1{margin:6px 0 4px;font-size:40px;letter-spacing:4px;color:#C76B4F;font-weight:700}
+  .hero p{margin:0;font-size:15px;color:#8a756b}
+  .hero .art{display:block;margin:0 auto}
+  .list{display:grid;gap:16px}
+  a.c{position:relative;display:flex;align-items:center;gap:16px;background:#fff;border-radius:22px;padding:18px 18px 18px 18px;
+    text-decoration:none;color:#4a3b35;border:2px solid #F6E6DA;
+    box-shadow:0 6px 16px rgba(196,140,110,.12);transition:transform .18s ease,box-shadow .18s ease}
+  a.c:hover,a.c:focus-visible{transform:translateY(-4px);box-shadow:0 12px 24px rgba(196,140,110,.22)}
+  a.c:focus-visible{outline:3px solid #F2B8A2;outline-offset:3px}
+  .ico{flex:none;width:68px;height:68px;border-radius:20px;display:flex;align-items:center;justify-content:center;border:2px dashed rgba(120,90,80,.22)}
+  .ico svg{width:42px;height:42px}
+  .txt{flex:1;min-width:0}
+  .txt b{display:block;font-size:19px;color:#5a4036;line-height:1.35}
+  .txt .d{display:block;font-size:14px;color:#85736a;margin-top:5px;line-height:1.6}
+  .go{flex:none;display:inline-block;padding:8px 15px;border-radius:999px;font-size:14px;font-weight:700;color:#5a4036;white-space:nowrap}
+  .peach{background:#FFE3D3}.peach .go,a.c:nth-child(1) .go{background:#FFD1BC}
+  .mint{background:#DDF3E4}.mint~ .txt + .go{}
+  .lav{background:#E8E1F8}
+  .butter{background:#FFF1C4}
+  .sky{background:#DCEEF9}
+  .pink{background:#FCE0EA}
+  a.c:nth-child(1) .go{background:#FFD1BC}
+  a.c:nth-child(2) .go{background:#C6EBD2}
+  a.c:nth-child(3) .go{background:#D9CFF3}
+  a.c:nth-child(4) .go{background:#FFE59A}
+  a.c:nth-child(5) .go{background:#C6E3F5}
+  a.c:nth-child(6) .go{background:#F8C9DA}
+  .foot{text-align:center;margin-top:26px;color:#a8907f;font-size:13px}
+  @media (max-width:560px){
+    body{padding:14px 12px 30px}
+    .hero{padding:20px 14px 18px;border-radius:26px}
+    .hero h1{font-size:34px}
+    a.c{flex-wrap:wrap;gap:12px;padding:16px}
+    .ico{width:56px;height:56px;border-radius:17px}
+    .ico svg{width:36px;height:36px}
+    .txt{flex:1 1 calc(100% - 72px)}
+    .txt b{font-size:18px}
+    .go{margin-left:68px}
+  }
+</style>
+</head>
+<body>
+<div class="w">
+  <header class="hero">
+    <svg class="art" width="230" height="92" viewBox="0 0 230 92" aria-hidden="true">
+      <!-- fabric swatch -->
+      <g transform="translate(14 22) rotate(-8)">
+        <rect x="0" y="0" width="54" height="44" rx="8" fill="#DCEEF9" stroke="#7FB3D5" stroke-width="2"/>
+        <path d="M4 11h46M4 22h46M4 33h46M13 4v36M27 4v36M41 4v36" stroke="#A9CCE3" stroke-width="1.6" stroke-dasharray="3 3"/>
+      </g>
+      <!-- yarn ball -->
+      <g transform="translate(92 8)">
+        <circle cx="36" cy="38" r="32" fill="#FFD1BC" stroke="#E39A7C" stroke-width="2.2"/>
+        <path d="M10 24c18 6 34 18 44 40M8 40c16 2 34 12 42 26M22 10c10 16 26 30 44 36M40 7c2 20 12 40 26 52" fill="none" stroke="#E39A7C" stroke-width="2" stroke-linecap="round"/>
+        <path d="M66 52c10 6 16 2 22 8s-2 12-10 10" fill="none" stroke="#E39A7C" stroke-width="2.4" stroke-linecap="round"/>
+      </g>
+      <!-- ruler -->
+      <g transform="translate(168 44) rotate(10)">
+        <rect x="0" y="0" width="50" height="16" rx="4" fill="#FFF1C4" stroke="#D9B65A" stroke-width="2"/>
+        <path d="M8 0v6M16 0v9M24 0v6M32 0v9M40 0v6" stroke="#D9B65A" stroke-width="1.6"/>
+      </g>
+      <!-- sparkles -->
+      <path d="M80 8l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#F2C14E"/>
+      <path d="M176 16l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#E7A6BE"/>
+      <path d="M70 74l1.4 3.4 3.4 1.4-3.4 1.4-1.4 3.4-1.4-3.4-3.4-1.4 3.4-1.4z" fill="#9CCFAE"/>
+    </svg>
+    <h1>我布想算</h1>
+    <p>紡織計算小工具總表 ✿ 點一張卡片就能開始算</p>
+  </header>
+
+  <main class="list">
+    <a class="c" href="stenter.html">
+      <span class="ico peach"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="8" width="36" height="32" rx="6" fill="#fff" stroke="#E39A7C" stroke-width="2.4"/><path d="M12 24c4-8 8 8 12 0s8 8 12 0" fill="none" stroke="#E39A7C" stroke-width="2.4" stroke-linecap="round"/><path d="M24 12v6M21 15l3 3 3-3" stroke="#E39A7C" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="txt"><b>針板定型機｜溫度 × 車速比較模型</b><span class="d">比較不同定型條件的乾燥、定型時間、熱量、能耗與產量</span></span>
+      <span class="go">開始計算 →</span>
+    </a>
+    <a class="c" href="stretch.html">
+      <span class="ico mint"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 34L34 8" stroke="#5FA77A" stroke-width="3" stroke-linecap="round"/><path d="M6 28v8h8M42 20v-8h-8" stroke="#5FA77A" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 40L40 14" stroke="#5FA77A" stroke-width="3" stroke-linecap="round"/></svg></span>
+      <span class="txt"><b>定型測試計算表</b><span class="d">依現場走速算出實驗定型秒數（1800 ÷ 走速），並可做布料拉伸長度的雙向計算</span></span>
+      <span class="go">開始計算 →</span>
+    </a>
+    <a class="c" href="dye.html">
+      <span class="ico lav"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6c6 9 12 14 12 21a12 12 0 0 1-24 0c0-7 6-12 12-21z" fill="#fff" stroke="#8C77C9" stroke-width="2.4" stroke-linejoin="round"/><path d="M18 28a6 6 0 0 0 6 6" stroke="#8C77C9" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></span>
+      <span class="txt"><b>液態染料配液計算</b><span class="d">依染料含量配母液，並依布重（o.w.f.）、浴比算出吸取母液與補水量</span></span>
+      <span class="go">開始計算 →</span>
+    </a>
+    <a class="c" href="solids.html">
+      <span class="ico butter"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18h32l-3 20a4 4 0 0 1-4 3H15a4 4 0 0 1-4-3z" fill="#fff" stroke="#C9A13B" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="24" cy="18" rx="16" ry="4.5" fill="#FFF1C4" stroke="#C9A13B" stroke-width="2.4"/><path d="M18 10c0-3 3-3 3-6M27 10c0-3 3-3 3-6" stroke="#C9A13B" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>
+      <span class="txt"><b>固含量計算機</b><span class="d">填入鋁盤空重、烘乾前重量與烘乾後重量（含鋁盤），算出固含量與水分／揮發份，並可統計重複量測的平均</span></span>
+      <span class="go">開始計算 →</span>
+    </a>
+    <a class="c" href="tanks.html">
+      <span class="ico sky"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="12" width="36" height="26" rx="5" fill="#fff" stroke="#5B9BC7" stroke-width="2.4"/><path d="M8 26c4-3 8 3 12 0s8 3 12 0 8 3 8 0v7a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z" fill="#BFDFF2"/><path d="M8 26c4-3 8 3 12 0s8 3 12 0 8 3 8 0" fill="none" stroke="#5B9BC7" stroke-width="2"/></svg></span>
+      <span class="txt"><b>水槽長度分配表</b><span class="d">填入總長度與各水槽水量，算出各槽平分長度與依水量比例分配的長度，填走速還可算每槽通過秒數</span></span>
+      <span class="go">開始計算 →</span>
+    </a>
+    <a class="c" href="dry-dye.html">
+      <span class="ico pink"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 18h20l3 20a4 4 0 0 1-4 4H15a4 4 0 0 1-4-4z" fill="#fff" stroke="#D07A9A" stroke-width="2.4" stroke-linejoin="round"/><path d="M17 18c0-6 3-10 7-10s7 4 7 10" fill="none" stroke="#D07A9A" stroke-width="2.4" stroke-linecap="round"/><circle cx="20" cy="30" r="2.2" fill="#D07A9A"/><circle cx="27" cy="33" r="2.2" fill="#D07A9A"/><circle cx="25" cy="26" r="2.2" fill="#D07A9A"/></svg></span>
+      <span class="txt"><b>乾式染料計算機（粉體染料）</b><span class="d">填入布重、浴比與各染料／化學品用量（可選 % o.w.f. 或 g/L），算出各自秤取量與要加的水量，並可匯出 Excel</span></span>
+      <span class="go">開始計算 →</span>
+    </a>
+  </main>
+  <div class="foot">✿ 一針一線，慢慢算清楚 ✿</div>
+</div>
+</body>
+</html>
