@@ -220,7 +220,7 @@
     <div class="modepick-label">我要計算</div>
     <div class="modepick-btns">
       <button type="button" class="modebtn" id="btnLiquid" role="radio" aria-checked="true" aria-pressed="true">液態染料</button>
-      <button type="button" class="modebtn" id="btnDry" role="radio" aria-checked="false" aria-pressed="false">乾式染料</button>
+      <button type="button" class="modebtn" id="btnDry" role="radio" aria-checked="false" aria-pressed="false">染色配方</button>
     </div>
     <div class="fh">選好之後，下面只會顯示這一種的填寫欄位與計算結果。</div>
   </div>
@@ -686,7 +686,7 @@ function applyMode(mode, push){
   document.getElementById('pageTitle').textContent=dry?'染色配方計算機':'液態染料配液計算';
   document.getElementById('pageSub').textContent=dry
     ? '填入布重、浴比，以及每支染料／助劑的用量（可選 % o.w.f. 或 g/L），自動算出各自要秤取的克數與要加的水量，並可匯出 Excel。上方可改選液態染料。'
-    : '在上方「一、填寫資料」填好所有欄位，下方「二、計算結果」會自動算出母液配法和染浴用量。上方可改選乾式染料。';
+    : '在上方「一、填寫資料」填好所有欄位，下方「二、計算結果」會自動算出母液配法和染浴用量。上方可改選染色配方。';
   document.title=dry?'染色配方計算機':'液態染料配液計算';
   const url=new URL(location.href);
   url.searchParams.set('mode', dry?'dry':'liquid');
