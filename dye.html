@@ -327,7 +327,7 @@
     <div class="subh">染料與化學品（每列可選單位 % o.w.f. 或 g/L）</div>
     <div class="tblwrap">
     <table id="inTbl">
-      <thead><tr><th>名稱</th><th style="width:150px">單位</th><th class="num" style="width:140px">用量</th><th style="width:44px"></th></tr></thead>
+      <thead><tr><th>名稱</th><th class="num" style="width:140px">用量</th><th style="width:150px">單位</th><th style="width:44px"></th></tr></thead>
       <tbody></tbody>
     </table>
     </div>
@@ -348,7 +348,7 @@
     <div class="tblwrap">
     <table id="resTbl">
       <thead><tr>
-        <th>名稱</th><th>單位</th><th class="num">用量</th>
+        <th>名稱</th><th class="num">用量</th><th>單位</th>
         <th class="k">★ 秤取量（g）<br><span style="font-size:12px;font-weight:600">★ 這欄是要秤的</span></th>
       </tr></thead>
       <tbody></tbody>
@@ -496,8 +496,8 @@ let last=null;
 function addDryRow(name,unit,dose){
   const tr=document.createElement('tr'); tr.className='row';
   tr.innerHTML='<td data-l="名稱"><input class="nm" type="text" placeholder="染料／化學品名稱" value="'+escDry(name??'')+'"></td>'
-    +'<td data-l="單位"><select class="unit"><option value="owf">% o.w.f.</option><option value="gl">g/L</option></select></td>'
     +'<td data-l="用量" class="num"><input class="dose num" type="number" step="any" min="0" inputmode="decimal" value="'+escDry(dose??'')+'"></td>'
+    +'<td data-l="單位"><select class="unit"><option value="owf">% o.w.f.</option><option value="gl">g/L</option></select></td>'
     +'<td data-l="" class="del"><button type="button" class="del" title="刪除此列" aria-label="刪除此列">✕</button></td>';
   tr.querySelector('.unit').value = unit==='gl'?'gl':'owf';
   tr.querySelector('button.del').onclick=()=>{ tr.remove(); calcDry(); };
@@ -559,8 +559,8 @@ function calcDry(){
       convTxt = r.conv===null ? '' : '<span class="conv">≈ '+f3(r.conv)+' '+r.convUnit+'</span>';
     }
     a.innerHTML='<td data-l="名稱">'+escDry(r.name)+'</td>'
-      +'<td data-l="單位">'+unitTxt+'</td>'
       +'<td data-l="用量" class="num out">'+(D===null?'—':escDry(rawD))+'</td>'
+      +'<td data-l="單位">'+unitTxt+'</td>'
       +'<td data-l="★ 秤取量（g）" class="num k">'+(r.grams===null?'—':f3(r.grams))+convTxt+'</td>';
     resBody.appendChild(a);
     const h=document.createElement('tr'); h.className='hintrow'+(r.hint?'':' ok');
