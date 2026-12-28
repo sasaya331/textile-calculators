@@ -32,18 +32,18 @@
   .txt b{display:block;font-size:19px;color:#5a4036;line-height:1.35}
   .txt .d{display:block;font-size:14px;color:#85736a;margin-top:5px;line-height:1.6}
   .go{flex:none;display:inline-block;padding:8px 15px;border-radius:999px;font-size:14px;font-weight:700;color:#5a4036;white-space:nowrap}
-  .peach{background:#FFE3D3}.peach .go,a.c:nth-child(1) .go{background:#FFD1BC}
-  .mint{background:#DDF3E4}.mint~ .txt + .go{}
+  .peach{background:#FFE3D3}
+  .mint{background:#DDF3E4}
   .lav{background:#E8E1F8}
   .butter{background:#FFF1C4}
   .sky{background:#DCEEF9}
   .pink{background:#FCE0EA}
-  a.c:nth-child(1) .go{background:#FFD1BC}
-  a.c:nth-child(2) .go{background:#C6EBD2}
-  a.c:nth-child(3) .go{background:#D9CFF3}
-  a.c:nth-child(4) .go{background:#FFE59A}
-  a.c:nth-child(5) .go{background:#C6E3F5}
-  a.c:nth-child(6) .go{background:#F8C9DA}
+  a.c:has(.peach) .go{background:#FFD1BC}
+  a.c:has(.mint) .go{background:#C6EBD2}
+  a.c:has(.lav) .go{background:#D9CFF3}
+  a.c:has(.butter) .go{background:#FFE59A}
+  a.c:has(.sky) .go{background:#C6E3F5}
+  a.c:has(.pink) .go{background:#F8C9DA}
   .foot{text-align:center;margin-top:26px;color:#a8907f;font-size:13px}
   @media (max-width:560px){
     body{padding:14px 12px 30px}
@@ -88,6 +88,16 @@
   </header>
 
   <main class="list">
+    <a class="c" href="tanks.html">
+      <span class="ico sky"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="12" width="36" height="26" rx="5" fill="#fff" stroke="#5B9BC7" stroke-width="2.4"/><path d="M8 26c4-3 8 3 12 0s8 3 12 0 8 3 8 0v7a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z" fill="#BFDFF2"/><path d="M8 26c4-3 8 3 12 0s8 3 12 0 8 3 8 0" fill="none" stroke="#5B9BC7" stroke-width="2"/></svg></span>
+      <span class="txt"><b>水槽長度分配表</b><span class="d">填入總長度與各水槽水量，算出各槽平分長度與依水量比例分配的長度，填走速還可算每槽通過秒數</span></span>
+      <span class="go">開始計算 →</span>
+    </a>
+    <a class="c" href="dye.html?mode=dry">
+      <span class="ico pink"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 18h20l3 20a4 4 0 0 1-4 4H15a4 4 0 0 1-4-4z" fill="#fff" stroke="#D07A9A" stroke-width="2.4" stroke-linejoin="round"/><path d="M17 18c0-6 3-10 7-10s7 4 7 10" fill="none" stroke="#D07A9A" stroke-width="2.4" stroke-linecap="round"/><circle cx="20" cy="30" r="2.2" fill="#D07A9A"/><circle cx="27" cy="33" r="2.2" fill="#D07A9A"/><circle cx="25" cy="26" r="2.2" fill="#D07A9A"/></svg></span>
+      <span class="txt"><b>染色配方計算機</b><span class="d">填入布重、浴比與各染料／化學品用量（可選 % o.w.f. 或 g/L），算出各自秤取量與要加的水量，並可匯出 Excel。同一頁可改選液態染料</span></span>
+      <span class="go">開始計算 →</span>
+    </a>
     <a class="c" href="stenter.html">
       <span class="ico peach"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="8" width="36" height="32" rx="6" fill="#fff" stroke="#E39A7C" stroke-width="2.4"/><path d="M12 24c4-8 8 8 12 0s8 8 12 0" fill="none" stroke="#E39A7C" stroke-width="2.4" stroke-linecap="round"/><path d="M24 12v6M21 15l3 3 3-3" stroke="#E39A7C" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       <span class="txt"><b>針板定型機｜溫度 × 車速比較模型</b><span class="d">比較不同定型條件的乾燥、定型時間、熱量、能耗與產量</span></span>
@@ -106,16 +116,6 @@
     <a class="c" href="solids.html">
       <span class="ico butter"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18h32l-3 20a4 4 0 0 1-4 3H15a4 4 0 0 1-4-3z" fill="#fff" stroke="#C9A13B" stroke-width="2.4" stroke-linejoin="round"/><ellipse cx="24" cy="18" rx="16" ry="4.5" fill="#FFF1C4" stroke="#C9A13B" stroke-width="2.4"/><path d="M18 10c0-3 3-3 3-6M27 10c0-3 3-3 3-6" stroke="#C9A13B" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>
       <span class="txt"><b>固含量計算機</b><span class="d">填入鋁盤空重、烘乾前重量與烘乾後重量（含鋁盤），算出固含量與水分／揮發份，並可統計重複量測的平均</span></span>
-      <span class="go">開始計算 →</span>
-    </a>
-    <a class="c" href="tanks.html">
-      <span class="ico sky"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="12" width="36" height="26" rx="5" fill="#fff" stroke="#5B9BC7" stroke-width="2.4"/><path d="M8 26c4-3 8 3 12 0s8 3 12 0 8 3 8 0v7a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3z" fill="#BFDFF2"/><path d="M8 26c4-3 8 3 12 0s8 3 12 0 8 3 8 0" fill="none" stroke="#5B9BC7" stroke-width="2"/></svg></span>
-      <span class="txt"><b>水槽長度分配表</b><span class="d">填入總長度與各水槽水量，算出各槽平分長度與依水量比例分配的長度，填走速還可算每槽通過秒數</span></span>
-      <span class="go">開始計算 →</span>
-    </a>
-    <a class="c" href="dye.html?mode=dry">
-      <span class="ico pink"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 18h20l3 20a4 4 0 0 1-4 4H15a4 4 0 0 1-4-4z" fill="#fff" stroke="#D07A9A" stroke-width="2.4" stroke-linejoin="round"/><path d="M17 18c0-6 3-10 7-10s7 4 7 10" fill="none" stroke="#D07A9A" stroke-width="2.4" stroke-linecap="round"/><circle cx="20" cy="30" r="2.2" fill="#D07A9A"/><circle cx="27" cy="33" r="2.2" fill="#D07A9A"/><circle cx="25" cy="26" r="2.2" fill="#D07A9A"/></svg></span>
-      <span class="txt"><b>乾式染料計算機（粉體染料）</b><span class="d">填入布重、浴比與各染料／化學品用量（可選 % o.w.f. 或 g/L），算出各自秤取量與要加的水量，並可匯出 Excel。同一頁可改選液態染料</span></span>
       <span class="go">開始計算 →</span>
     </a>
   </main>

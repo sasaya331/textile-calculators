@@ -592,13 +592,13 @@ function calcDry(){
 function safeName(s){ return String(s||'').replace(/[\\\/:*?"<>|\s]+/g,'_').replace(/^_+|_+$/g,''); }
 function fileBase(){
   const tag = safeName($('drySample').value.trim()) || $('dryDate').value || today();
-  return '乾式染料_'+tag;
+  return '染色配方_'+tag;
 }
 function buildAOA(){
   const d=last;
   const n=(x,k)=> x===null||x===undefined ? '—' : rnd(x,k);
   const aoa=[];
-  aoa.push(['乾式染料計算機（粉體染料）']);
+  aoa.push(['染色配方計算機']);
   aoa.push(['樣品／批號', d.sample||'']);
   aoa.push(['日期', d.date||'']);
   aoa.push(['布重（g）', d.fOk?n(d.F,3):'—']);
@@ -649,7 +649,7 @@ function exportExcel(){
     }
     for(let i=3;i<8;i++){ const c=ws[XLSX.utils.encode_cell({r:i,c:1})]; if(c&&c.t==='n') c.z='0.00'; }
     const wb=XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, '乾式染料');
+    XLSX.utils.book_append_sheet(wb, ws, '染色配方計算機');
     const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});
     downloadBlob(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), fileBase()+'.xlsx');
     $('dryExpMsg').className='okmsg'; $('dryExpMsg').textContent='已匯出 '+fileBase()+'.xlsx';
@@ -683,11 +683,11 @@ function applyMode(mode, push){
   document.getElementById('btnDry').setAttribute('aria-pressed', dry?'true':'false');
   document.getElementById('btnLiquid').setAttribute('aria-checked', dry?'false':'true');
   document.getElementById('btnDry').setAttribute('aria-checked', dry?'true':'false');
-  document.getElementById('pageTitle').textContent=dry?'乾式染料計算機（粉體染料）':'液態染料配液計算';
+  document.getElementById('pageTitle').textContent=dry?'染色配方計算機':'液態染料配液計算';
   document.getElementById('pageSub').textContent=dry
     ? '填入布重、浴比，以及每支染料／助劑的用量（可選 % o.w.f. 或 g/L），自動算出各自要秤取的克數與要加的水量，並可匯出 Excel。上方可改選液態染料。'
     : '在上方「一、填寫資料」填好所有欄位，下方「二、計算結果」會自動算出母液配法和染浴用量。上方可改選乾式染料。';
-  document.title=dry?'乾式染料計算機':'液態染料配液計算';
+  document.title=dry?'染色配方計算機':'液態染料配液計算';
   const url=new URL(location.href);
   url.searchParams.set('mode', dry?'dry':'liquid');
   if(url.hash==='#dry'||url.hash==='#liquid'||url.hash==='#乾式'||url.hash==='#液態') url.hash='';
